@@ -411,11 +411,41 @@ def tb_molecule_file(file_number=1, n_basis=None, n_particles=None, basis_type=N
 
 ########################################################################################################################################################################################################################
 
+def _hsd_value_to_str(value):
+    """Converts a Python value to its DFTB+ (HSD) text representation."""
+
+    if isinstance(value, (bool, np.bool_)):
+        return "Yes" if value else "No"
+    if isinstance(value, str):
+        return "\"" + value + "\""
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return " ".join(_hsd_value_to_str(v) for v in np.ravel(value))
+    return str(value)
+
+def _dftb_params_to_hsd(params, indent=0):
+    """Converts a nested dictionary into lines of DFTB+ (HSD) text: dictionaries become 'Name {' blocks
+    and any other value becomes 'Name = value'."""
+
+    lines = []
+    pad = "    " * indent
+
+    for key, value in params.items():
+        if isinstance(value, dict):
+            lines.append(pad + str(key) + " {")
+            lines.extend(_dftb_params_to_hsd(value, indent + 1))
+            lines.append(pad + "}")
+        else:
+            lines.append(pad + str(key) + " = " + _hsd_value_to_str(value))
+
+    return lines
+
 def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
-                              dynamics_type=None, print_coordinates=False, euler_steps=500,
+                              dynamics_type=None, print_coordinates=False,
+                              print_charges=False, euler_steps=500,
                               atom_types_list=None, max_angular_momentum_list=None, scc_tolerance=1e-6,
                               atoms_list=None, atom_coordinates=None, 
-                              initial_velocities=None, external_src_file=None, help=False):
+                              initial_velocities=None, external_src_file=None, dftb_params=None,
+                              help=False):
     
     if help:
         print("The following parameters can be set in the 'molecule_xxxxxxx.in' file for the Mxll simulation:")
@@ -427,6 +457,7 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
             "n_atom_types              -> Number of different atom types in the molecule.\n"
             "dynamics_type             -> Type of dynamics: \"electrons\", \"ehrenfest\" or \"born-oppenheimer\".\n"
             "print_coordinates         -> Whether to print the coordinates of the atoms at every time step: True or False. Default: False.\n"
+            "print_charges             -> Whether to print the charges of the atoms at every time step: True or False. Default: False.\n"
             "euler_steps               -> Number of time steps before to make one Euler step to reduce numerical noise. Default: 500.\n"
             "atom_types_list           -> List of strings with the name of the atoms in atom_list with no repetition.\n"
             "max_angular_momentum_list -> Orbital name of the maximum angular momentum for each atom type in atom_types_list.\n"
@@ -434,7 +465,11 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
             "atoms_list                -> List of atoms in the molecule with dimension (n_atoms).\n"
             "atom_coordinates          -> Array of shape (n_atoms, 3) with the x, y and z coordinates of each atom in Angstroms.\n"
             "initial_velocities        -> Array of shape (n_atoms, 3) with the initial velocities of each atom in Angstroms per picosecond.\n"
-            "external_src_file         -> Path to the external source file if an external source is applied.\n")
+            "external_src_file         -> Path to the external source file if an external source is applied.\n"
+            "dftb_params               -> Nested dictionary with extra DFTB+ options. A dictionary becomes a DFTB+ block and any\n"
+            "                             other value becomes 'Name = value' (True/False -> Yes/No, lists -> space separated).\n"
+            "                             Example: {\"Hamiltonian\": {\"DFTB\": {\"ThirdOrderFull\": True,\n"
+            "                                       \"HubbardDerivs\": {\"C\": -0.1492, \"S\": -0.11}}}}\n")
 
         return
     
@@ -453,7 +488,14 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
     else:        
         print_coordinates_str = "print_coordinates_off"
 
-    molecule_file.write("\"" + dynamics_type + "\"   \"" + print_coordinates_str + "\"    " + str(euler_steps) + "\n")
+    if print_charges:
+        print_charges_str = "print_charges_on"
+    else:
+        print_charges_str = "print_charges_off"
+
+    molecule_file.write("\"" + dynamics_type + "\"   \"" + print_coordinates_str + "\"   \"" + print_charges_str + "\"    " + str(euler_steps) + "\n")
+
+
     for i in range(n_atom_types):
         molecule_file.write("  \"" + atom_types_list[i] + "\"")
     molecule_file.write("\n")
@@ -483,6 +525,12 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
 
     if external_src_file is not None:
         molecule_file.write(external_src_file + "\n")
+    elif dftb_params:
+        # The external source line must be empty so the DFTB+ block is not mistaken for a file name.
+        molecule_file.write("\n")
+
+    if dftb_params:
+        molecule_file.write("\n".join(_dftb_params_to_hsd(dftb_params)) + "\n")
 
     molecule_file.close()
 

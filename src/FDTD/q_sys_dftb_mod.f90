@@ -14,6 +14,7 @@ module q_sys_dftb_mod
 
         character(len=20)    :: temp_file
         logical              :: print_coordinates
+        logical              :: print_charges
         logical              :: init_velocities
         integer              :: dyn_type
         integer              :: n_atoms
@@ -87,6 +88,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     character(len=20)  :: file_number
     character(len=20)  :: input_name
     character(len=30)  :: print_coord_ch
+    character(len=30)  :: print_charges_ch
     character(len=100) :: dyn_type_str
     character(len=100) :: external_src_file
     integer            :: n_atoms
@@ -135,9 +137,10 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     end if
 
     read (unit=funit, fmt=*, iostat=ierr) n_atoms, n_at_typ
-    read (unit=funit, fmt=*, iostat=ierr) dyn_type_str, print_coord_ch, euler_steps
+    read (unit=funit, fmt=*, iostat=ierr) dyn_type_str, print_coord_ch, print_charges_ch, euler_steps
     
     this%print_coordinates = .false.
+    this%print_charges = .false.
 
     if (this%print_on) then
         
@@ -153,6 +156,15 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
             this%print_coordinates = .false.
         else
             write(*,*) "Error: Unknown print coordinates flag ", trim(print_coord_ch)
+            stop
+        end if
+
+        if (print_charges_ch == "print_charges_on") then
+            this%print_charges = .true.
+        else if (print_charges_ch == "print_charges_off") then
+            this%print_charges = .false.
+        else
+            write(*,*) "Error: Unknown print charges flag ", trim(print_charges_ch)
             stop
         end if
     end if
@@ -315,6 +327,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     call setChild(this%pHam, "Dftb", this%pDftb)
     call setChildValue(this%pDftb, "Scc", scc)
     call setChildValue(this%pDftb, "SccTolerance", scc_tol)
+    call setChildValue(this%pDftb, "MaxSccIterations", 1000)
 
     call setChild(this%pDftb, "MaxAngularMomentum", this%pMaxAng)
     do j=1, n_at_typ
@@ -628,14 +641,49 @@ subroutine write_output_dftb(this, time, i_group, print_q_step)
         write(funit, *) this%n_atoms
         write(funit, '("# Time = ", ES18.8, " (a.u.)")') time   
 
-        do i = 1, this%n_atoms
-            write(funit, *) this%atom_names(i), &
-                            this%coor(1,i)/AA__Bohr, &
-                            this%coor(2,i)/AA__Bohr, &
-                            this%coor(3,i)/AA__Bohr
-        end do
+        if (this%print_charges) then
+            do i = 1, this%n_atoms
+                write(funit, *) this%atom_names(i), &
+                                this%coor(1,i)/AA__Bohr, &
+                                this%coor(2,i)/AA__Bohr, &
+                                this%coor(3,i)/AA__Bohr, &
+                                this%at_charges(i)
+            end do
+        else
+            do i = 1, this%n_atoms
+                write(funit, *) this%atom_names(i), &
+                                this%coor(1,i)/AA__Bohr, &
+                                this%coor(2,i)/AA__Bohr, &
+                                this%coor(3,i)/AA__Bohr
+            end do
+        end if
 
         close(funit)
+
+    end if
+
+    if ((this%print_on .and. this%print_charges) &
+        .and. this%dyn_type == DFTB_ELEC_DYN) then
+
+        write(group_number,'(I4.4)') i_group
+        write(mol_number,'(I7.7)') this%id
+
+        full_dirname = trim(dirname)//trim(group_number)//"/"//trim(file_name)//trim(mol_number)//".dat"
+
+        if (print_q_step == 0) then
+            open(newunit=funit, file=full_dirname, status='replace', action="write", iostat=ierr)
+        else 
+            open(newunit=funit, file=full_dirname, status='old', position='append', action="write", iostat=ierr)
+        end if
+
+        write(funit, *) this%n_atoms
+        write(funit, '("# Time = ", ES18.8, " (a.u.)")') time   
+
+        do i = 1, this%n_atoms
+            write(funit, *) this%atom_names(i), this%at_charges(i)
+        end do
+
+        close(funit)  
 
     end if
 
