@@ -532,6 +532,7 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
     integer            :: aux_grid_Ndim(3)
     integer            :: aux_vec_mpi_coords(3)
     integer            :: aux_boundaries(3)
+    integer            :: aux_mpi_dims(3)
     real(dp)           :: E_amp
     real(dp)           :: dr_1D
     real(dp)           :: phi
@@ -804,13 +805,14 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
     !TO-DO: the next vector is used to force the 1D case to run in in every rank, but it should
     !be changed in the future to be more general.
     aux_vec_mpi_coords = (/0, 0, 0/)
+    aux_mpi_dims       = (/1, 1, 1/)
 
 
     aux_boundaries = (/CPML_BOUNDARIES, CLOSE_BOUNDARIES, CLOSE_BOUNDARIES/)
     
     call this%mxll_inc%init(grid_Ndims = aux_grid_Ndim, npml=20, boundaries=aux_boundaries, &
                             dt = dt, dr = dr_1D, mode = AUX_GRID_MODE, n_media = 0, &
-                            mpi_coords = aux_vec_mpi_coords, mpi_dims = mpi_dims)
+                            mpi_coords = aux_vec_mpi_coords, mpi_dims = aux_mpi_dims)
 
 end subroutine init_plane_wave_src
 
@@ -841,17 +843,17 @@ subroutine propagate_plane_wave_src(this, time)
 
         call this%mxll_inc%td_propagate_H_field()
 
-        this%mxll_inc%Ex(1) = this%E_amp * envelope * cos_t
-
         call this%mxll_inc%td_propagate_E_field(0)
+
+        this%mxll_inc%Ex(1) = this%E_amp * envelope * cos_t
 
     else
 
         call this%mxll_inc%td_propagate_H_field()
         
-        this%mxll_inc%Ex(1) = 0.0d0
-        
         call this%mxll_inc%td_propagate_E_field(0)
+        
+        this%mxll_inc%Ex(1) = 0.0d0
 
     end if
 
@@ -1268,7 +1270,7 @@ subroutine determine_indx_and_ranks(this, dr, grid_Ndims, mpi_coords, mpi_dims)
     select case (this%dim)
     case (1)
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,1,1) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)/2)
+            this%ind_i(i,1,1) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
         end do
     case (2)
         do j = this%n_ker_y_min, this%n_ker_max
@@ -1293,6 +1295,18 @@ subroutine determine_indx_and_ranks(this, dr, grid_Ndims, mpi_coords, mpi_dims)
 
     select case (this%dim)
     case (1)
+
+        do i = this%n_ker_x_min, this%n_ker_max
+            rank_x = int((this%ind_i(i,1,1)-1)/grid_Ndims(1))
+
+            if (rank_x == mpi_coords(1)) then
+                this%in_this_rank(i,1,1) = .true.
+                this%ind_i(i,1,1) = this%ind_i(i,1,1) - rank_x*grid_Ndims(1)
+            else
+                this%in_this_rank(i,1,1) = .false.
+            end if
+        end do
+
     case (2)
         do j = this%n_ker_y_min, this%n_ker_max
         do i = this%n_ker_x_min, this%n_ker_max

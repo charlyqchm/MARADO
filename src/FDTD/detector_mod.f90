@@ -61,13 +61,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     integer :: i_loc_min, j_loc_min, k_loc_min
     integer :: i_loc_max, j_loc_max, k_loc_max
 
-    !In 1D, the full grid always lives on rank 0 (no domain decomposition),
-    !so grid_Ndims(1) is already the global size, unlike in 2D/3D.
-    if (dimensions == 1) then
-        nx_tot = grid_Ndims(1)
-    else
-        nx_tot = grid_Ndims(1)*mpi_dims(1)
-    end if
+    nx_tot = grid_Ndims(1)*mpi_dims(1)
     ny_tot = grid_Ndims(2)*mpi_dims(2)
     nz_tot = grid_Ndims(3)*mpi_dims(3)
 
@@ -213,30 +207,47 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (1)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            !Some change of notations since in 1D the z-axis is the only axis,
-            !and just nx is declared.
-            this%k_min = int(x_min/dr) + int(nx_tot/2)
-            nd = 1
-            if (.not. allocated(this%indx_list)) allocate(this%indx_list(nd, dimensions))
-            this%indx_list(1,1) = this%k_min
+            this%i_min = int(x_min/dr) + int(nx_tot/2)
+
+            if (this%i_min >= i_loc_min .and. this%i_min <= i_loc_max) then
+                nd = 1
+                this%detect_rank = .true.
+            end if
+
+            if (.not. allocated(this%indx_list) .and. this%detect_rank) &
+            allocate(this%indx_list(nd, dimensions))
+            
+            if (this%detect_rank) then
+                ii = this%i_min - i_loc_min + 1
+                this%indx_list(1,1) = ii
+            end if
+
         case (LINE_Z_DETECTOR)
-            this%k_min = int(x_min/dr) + int(nx_tot/2)
-            this%k_max = int(x_max/dr) + int(nx_tot/2)
-            do ii = 1, nx_tot
-                if (ii >= this%k_min .and. ii <= this%k_max) then
+            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%i_max = int(x_max/dr) + int(nx_tot/2)
+            
+            do i = 1, nx
+                ii = i_loc_min - 1 + i
+                if (ii >= this%i_min .and. ii <= this%i_max) then
+                    this%detect_rank = .true.
                     nd = nd + 1
                 end if
             end do
 
-            if (.not. allocated(this%indx_list)) allocate(this%indx_list(nd, dimensions))
+            if (.not. allocated(this%indx_list) .and. this%detect_rank) &
+            allocate(this%indx_list(nd, dimensions))
 
-            n = 1
-            do ii = 1, nx_tot
-                if (ii >= this%k_min .and. ii <= this%k_max) then
-                    this%indx_list(n, 1) = ii
-                    n = n + 1
-                end if
-            end do
+            if (this%detect_rank) then
+                n = 1
+                do i = 1, nx
+                    ii = i_loc_min - 1 + i
+                    if (ii >= this%i_min .and. ii <= this%i_max) then
+                        ii  = ii - i_loc_min + 1
+                        this%indx_list(n,1) = ii
+                        n = n + 1
+                    end if
+                end do
+            end if
 
         case default
             write (*, '("Error: invalid combination of detector type and dimensions")')

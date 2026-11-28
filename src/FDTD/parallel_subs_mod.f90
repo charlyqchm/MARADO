@@ -77,63 +77,54 @@ contains
         
         call mpi_comm_rank(MPI_COMM_WORLD,myrank,ierr)      !<--- myrank now is set to unique integer for each processor
        
-        if (ndims == 1) then
+        do i=1, ndims
+            dims(i) = mpi_dims(i)
+        end do
 
-            mpi_coords(1) = myrank
+        old_comm=MPI_COMM_WORLD
 
-        else if (ndims > 1) then
+        !~~~~=== creating Cartesian topology ===~~~~!
+        call mpi_cart_create( &
+        old_comm,         &        !<--- original communicator
+        ndims,            &        !<--- ndims = integer, number of dimensions
+        dims,             &        !<--- dims(ndims) = number of processors in each dimension
+        periods,          &        !<--- periods(ndims) = logical array defining boundary conditions
+        reorder,          &        !<--- reorder = logical, reorder or not processors [set to .false.]
+        cartesian_comm,   &        !<--- new topology defined
+        ierr              &        !<--- ierror = integer, error
+                    )
+        !<---- now I should have a Cartesian grid, first index is for X and the second one is for Y
 
-            do i=1, ndims
-                dims(i) = mpi_dims(i)
-            end do
+        !~~~~=== get Cartesian coordinates ===~~~~!
+        call mpi_cart_coords( &
+        cartesian_comm, &
+        myrank,         &
+        ndims,          &
+        coords,         &     !<--- coordinates(ndims) = gives integers identifying local coordinates of a given block for myrank
+        ierr            &     !<--- coords(1) = x, coords(2) = y, coords(3) = z
+                    )
 
-            old_comm=MPI_COMM_WORLD
+        !write(*,*) 'processors and coordinates (X,Y,Z)'
+        !write(*,*) myrank,coords(1),coords(2),coords(3)
 
-            !~~~~=== creating Cartesian topology ===~~~~!
-            call mpi_cart_create( &
-            old_comm,         &        !<--- original communicator
-            ndims,            &        !<--- ndims = integer, number of dimensions
-            dims,             &        !<--- dims(ndims) = number of processors in each dimension
-            periods,          &        !<--- periods(ndims) = logical array defining boundary conditions
-            reorder,          &        !<--- reorder = logical, reorder or not processors [set to .false.]
-            cartesian_comm,   &        !<--- new topology defined
-            ierr              &        !<--- ierror = integer, error
-                        )
-            !<---- now I should have a Cartesian grid, first index is for X and the second one is for Y
+        !~~~~=== map of neighbors for X ===~~~~!
+        call mpi_cart_shift(&
+        cartesian_comm, &
+        0             , &     !<~~~ direction is X
+        1             , &     !<~~~ displacement along X
+        Xprev         , &     !<~~~ neighbor to the Xprev
+        Xnext         , &     !<~~~ neighbor to the Xnext
+        ierr            &
+        )
 
-            !~~~~=== get Cartesian coordinates ===~~~~!
-            call mpi_cart_coords( &
-            cartesian_comm, &
-            myrank,         &
-            ndims,          &
-            coords,         &     !<--- coordinates(ndims) = gives integers identifying local coordinates of a given block for myrank
-            ierr            &     !<--- coords(1) = x, coords(2) = y, coords(3) = z
-                        )
+        if (Xprev<0) then
+            Xprev = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
+        endif
+        if (Xnext<0) then
+            Xnext = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
+        endif
 
-            !write(*,*) 'processors and coordinates (X,Y,Z)'
-            !write(*,*) myrank,coords(1),coords(2),coords(3)
-
-            !~~~~=== map of neighbors for X ===~~~~!
-            call mpi_cart_shift(&
-            cartesian_comm, &
-            0             , &     !<~~~ direction is X
-            1             , &     !<~~~ displacement along X
-            Xprev         , &     !<~~~ neighbor to the Xprev
-            Xnext         , &     !<~~~ neighbor to the Xnext
-            ierr            &
-            )
-
-            if (Xprev<0) then
-                Xprev = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
-            endif
-            if (Xnext<0) then
-                Xnext = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
-            endif
-
-
-
-            !write(*,*) 'processors and neighbors along X'
-            !write(*,*) myrank,Xprev,Xnext
+        if (ndims == 2) then
 
             !~~~~=== map of neighbors for Y ===~~~~!
             call mpi_cart_shift(&
@@ -152,48 +143,47 @@ contains
                 Ynext = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
             endif
 
-            !write(*,*) 'processors and neighbors along Y'
-            !write(*,*) myrank,Yprev,Ynext
+        end if
 
-            if (ndims == 3) then
+        if (ndims == 3) then
 
-                !~~~~=== map of neighbors for Z ===~~~~!
-                call mpi_cart_shift(&
-                cartesian_comm, &
-                2             , &     !<~~~ direction is Z
-                1             , &     !<~~~ displacement along Z
-                Zprev         , &     !<~~~ neighbor Zprev
-                Znext         , &     !<~~~ neighbor Znext
-                ierr            &
-                )
+            !~~~~=== map of neighbors for Z ===~~~~!
+            call mpi_cart_shift(&
+            cartesian_comm, &
+            2             , &     !<~~~ direction is Z
+            1             , &     !<~~~ displacement along Z
+            Zprev         , &     !<~~~ neighbor Zprev
+            Znext         , &     !<~~~ neighbor Znext
+            ierr            &
+            )
 
-                if (Zprev<0) then
-                    Zprev = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
-                endif
-                if (Znext<0) then
-                    Znext = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
-                endif
+            if (Zprev<0) then
+                Zprev = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
+            endif
+            if (Znext<0) then
+                Znext = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
+            endif
 
-                !write(*,*) 'processors and neighbors along Z'
-                !write(*,*) myrank,Zprev,Znext
+            !write(*,*) 'processors and neighbors along Z'
+            !write(*,*) myrank,Zprev,Znext
 
-            end if
-            
-            do i= 0, nprocs-1
-                call mpi_cart_coords(cartesian_comm, i, ndims, coords_aux, ierr)
-                proc_coords(i+1, :) = coords_aux(:)
-            end do
+        end if
         
-            if (ndims == 2) then
-                mpi_coords(1) = coords(1)
-                mpi_coords(2) = coords(2)
+        do i= 0, nprocs-1
+            call mpi_cart_coords(cartesian_comm, i, ndims, coords_aux, ierr)
+            proc_coords(i+1, :) = coords_aux(:)
+        end do
+    
 
-            else if (ndims == 3) then
-                mpi_coords(1) = coords(1)
-                mpi_coords(2) = coords(2)
-                mpi_coords(3) = coords(3)
-            end if
-
+        if (ndims == 1) then
+            mpi_coords(1) = coords(1)
+        else if (ndims == 2) then
+            mpi_coords(1) = coords(1)
+            mpi_coords(2) = coords(2)
+        else if (ndims == 3) then
+            mpi_coords(1) = coords(1)
+            mpi_coords(2) = coords(2)
+            mpi_coords(3) = coords(3)
         end if
 
 #else
@@ -237,7 +227,7 @@ subroutine exchange_E_field_between_ranks(mxll)
     select type(mxll)
     class is(TMxll_1D)
 
-        return
+        call exchange_E_field_1D(mxll)
 
     class is(TMxll_2D)
 
@@ -273,7 +263,7 @@ subroutine exchange_H_field_between_ranks(mxll)
     select type(mxll)
     class is(TMxll_1D)
 
-        return
+        call exchange_H_field_1D(mxll)
 
     class is(TMxll_2D)
 
@@ -350,7 +340,7 @@ subroutine expand_J_field_between_ranks(mxll, move_q_system)
     class is(TMxll_1D)
 
         return
-
+ 
     class is(TMxll_2D)
 
         call expand_J_field_2D(mxll)
@@ -403,6 +393,130 @@ subroutine extend_fields_to_detectors(mxll, detectors, n_detectors, t_step, t_de
 #endif
 
 end subroutine extend_fields_to_detectors
+
+!###################################################################################################
+
+subroutine exchange_E_field_1D(mxll)
+    class(TMxll_1D), intent(inout) :: mxll
+
+#ifdef USE_MPI
+    integer :: nx
+    integer :: ierr
+    integer :: istatus(MPI_STATUS_SIZE)
+
+    nx = mxll%nx
+
+    !i,i+1
+    call mpi_sendrecv(mxll%Ex(1), &  !<=== sending
+    1, &                                       !<=== the size
+    mpi_double_precision, &                          !<=== type
+    Xprev, &                                         !<=== where sending
+    MPI_GOOD_TAG, &                                  !<=== sending tag
+    mxll%Ex(nx+1), &                           !<=== receiving
+    1, &                                       !<=== the size
+    mpi_double_precision, &                          !<=== type
+    Xnext, &                                         !<=== receiving from where
+    MPI_GOOD_TAG, &                                  !<=== receiving tag
+    cartesian_comm, &                                !<=== handle of Cartesian coordinates
+    istatus, &                                       !<=== istatus
+    ierr)                                            !<=== error code
+
+#endif
+
+end subroutine exchange_E_field_1D
+
+!###################################################################################################
+
+subroutine exchange_E_field_2D(mxll)
+    class(TMxll_2D), intent(inout) :: mxll
+
+    integer :: nx
+    integer :: ny
+    
+#ifdef USE_MPI
+    integer :: ierr
+    integer :: istatus(MPI_STATUS_SIZE)
+
+    nx = mxll%nx
+    ny = mxll%ny
+
+    !:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Expanding arrays of E  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::!
+
+    if (mxll%mode == TEZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
+
+        !i,j+1
+        call mpi_sendrecv(mxll%Ex(1:nx, 1), &  !<=== sending
+        nx, &                                       !<=== the size
+        mpi_double_precision, &                          !<=== type
+        Yprev, &                                         !<=== where sending
+        MPI_GOOD_TAG, &                                  !<=== sending tag
+        mxll%Ex(1:nx, ny + 1), &               !<=== receiving
+        nx, &                                       !<=== the size
+        mpi_double_precision, &                          !<=== type
+        Ynext, &                                         !<=== receiving from where
+        MPI_GOOD_TAG, &                                  !<=== receiving tag
+        cartesian_comm, &                                !<=== handle of Cartesian coordinates
+        istatus, &                                       !<=== istatus
+        ierr)                                            !<=== error code
+
+        !i+1,j
+        call mpi_sendrecv(mxll%Ey(1, 1:ny), &  !<=== sending 
+        ny, &                                       !<=== the size
+        mpi_double_precision, &                          !<=== type
+        Xprev, &                                         !<=== where sending
+        MPI_GOOD_TAG, &                                  !<=== sending tag   
+        mxll%Ey(nx + 1, 1:ny), &               !<=== receiving
+        ny, &                                       !<=== the size
+        mpi_double_precision, &                          !<=== type
+        Xnext, &                                         !<=== receiving from where
+        MPI_GOOD_TAG, &                                  !<=== receiving tag
+        cartesian_comm, &                                !<=== handle of Cartesian coordinates
+        istatus, &                                       !<=== istatus
+        ierr)                                            !<=== error code
+
+    end if
+
+    if (mxll%mode == TMZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
+        !i+1,j,k
+        call mpi_sendrecv(mxll%Ez(1, 1:ny), &     !<=== sending
+        ny, &     !<=== the size
+        mpi_double_precision, &     !<=== type
+        Xprev, &     !<=== where sending
+        MPI_GOOD_TAG, &     !<=== sending tag
+        mxll%Ez(nx + 1, 1:ny), &     !<=== receiving
+        ny, &     !<=== the size
+        mpi_double_precision, &     !<=== type
+        Xnext, &     !<=== receiving from where
+        MPI_GOOD_TAG, &     !<=== receiving tag
+        cartesian_comm, &     !<=== handle of Cartesian coordinates
+        istatus, &     !<=== istatus
+        ierr)                       !<=== error code
+        !i,j+1
+        call mpi_sendrecv(mxll%Ez(1:nx, 1), &     !<=== sending
+        nx, &     !<=== the size
+        mpi_double_precision, &     !<=== type
+        Yprev, &     !<=== where sending
+        MPI_GOOD_TAG, &     !<=== sending tag
+        mxll%Ez(1:nx, ny + 1), &     !<=== receiving
+        nx, &     !<=== the size
+        mpi_double_precision, &     !<=== type
+        Ynext, &     !<=== receiving from where
+        MPI_GOOD_TAG, &     !<=== receiving tag
+        cartesian_comm, &     !<=== handle of Cartesian coordinates
+        istatus, &     !<=== istatus
+        ierr)                       !<=== error code
+    
+    end if
+
+#else
+
+    return
+
+#endif
+
+end subroutine exchange_E_field_2D
 
 !###################################################################################################
 
@@ -519,7 +633,37 @@ end subroutine exchange_E_field_3D
 
 !###################################################################################################
 
-subroutine exchange_E_field_2D(mxll)
+subroutine exchange_H_field_1D(mxll)
+    class(TMxll_1D), intent(inout) :: mxll
+
+    integer :: nx
+
+#ifdef USE_MPI
+    integer :: ierr
+    integer :: istatus(MPI_STATUS_SIZE)
+    
+    nx = mxll%nx
+    
+    call mpi_sendrecv(mxll%Hy(nx), &     !<=== sending
+    1, &     !<=== the size
+    mpi_double_precision, &     !<=== type
+    Xnext, &     !<=== where sending
+    MPI_GOOD_TAG, &     !<=== sending tag
+    mxll%Hy(0), &     !<=== receiving
+    1, &     !<=== the size
+    mpi_double_precision, &     !<=== type
+    Xprev, &     !<=== receiving from where
+    MPI_GOOD_TAG, &     !<=== receiving tag
+    cartesian_comm, &     !<=== handle of Cartesian coordinates
+    istatus, &     !<=== istatus
+    ierr)                       !<=== error code
+#else
+    return
+#endif
+end subroutine exchange_H_field_1D
+
+!###################################################################################################
+subroutine exchange_H_field_2D(mxll)
     class(TMxll_2D), intent(inout) :: mxll
 
     integer :: nx
@@ -533,82 +677,77 @@ subroutine exchange_E_field_2D(mxll)
     ny = mxll%ny
 
     !:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::!
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Expanding arrays of E  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Expanding arrays of H  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
     !:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::!
-
-    if (mxll%mode == TEZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
-
-        !i,j+1
-        call mpi_sendrecv(mxll%Ex(1:nx, 1), &  !<=== sending
-        nx, &                                       !<=== the size
-        mpi_double_precision, &                          !<=== type
-        Yprev, &                                         !<=== where sending
-        MPI_GOOD_TAG, &                                  !<=== sending tag
-        mxll%Ex(1:nx, ny + 1), &               !<=== receiving
-        nx, &                                       !<=== the size
-        mpi_double_precision, &                          !<=== type
-        Ynext, &                                         !<=== receiving from where
-        MPI_GOOD_TAG, &                                  !<=== receiving tag
-        cartesian_comm, &                                !<=== handle of Cartesian coordinates
-        istatus, &                                       !<=== istatus
-        ierr)                                            !<=== error code
-
-        !i+1,j
-        call mpi_sendrecv(mxll%Ey(1, 1:ny), &  !<=== sending 
-        ny, &                                       !<=== the size
-        mpi_double_precision, &                          !<=== type
-        Xprev, &                                         !<=== where sending
-        MPI_GOOD_TAG, &                                  !<=== sending tag   
-        mxll%Ey(nx + 1, 1:ny), &               !<=== receiving
-        ny, &                                       !<=== the size
-        mpi_double_precision, &                          !<=== type
-        Xnext, &                                         !<=== receiving from where
-        MPI_GOOD_TAG, &                                  !<=== receiving tag
-        cartesian_comm, &                                !<=== handle of Cartesian coordinates
-        istatus, &                                       !<=== istatus
-        ierr)                                            !<=== error code
-
-    end if
+    
 
     if (mxll%mode == TMZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
-        !i+1,j,k
-        call mpi_sendrecv(mxll%Ez(1, 1:ny), &     !<=== sending
-        ny, &     !<=== the size
-        mpi_double_precision, &     !<=== type
-        Xprev, &     !<=== where sending
-        MPI_GOOD_TAG, &     !<=== sending tag
-        mxll%Ez(nx + 1, 1:ny), &     !<=== receiving
-        ny, &     !<=== the size
-        mpi_double_precision, &     !<=== type
-        Xnext, &     !<=== receiving from where
-        MPI_GOOD_TAG, &     !<=== receiving tag
-        cartesian_comm, &     !<=== handle of Cartesian coordinates
-        istatus, &     !<=== istatus
-        ierr)                       !<=== error code
-        !i,j+1
-        call mpi_sendrecv(mxll%Ez(1:nx, 1), &     !<=== sending
-        nx, &     !<=== the size
-        mpi_double_precision, &     !<=== type
-        Yprev, &     !<=== where sending
-        MPI_GOOD_TAG, &     !<=== sending tag
-        mxll%Ez(1:nx, ny + 1), &     !<=== receiving
-        nx, &     !<=== the size
-        mpi_double_precision, &     !<=== type
-        Ynext, &     !<=== receiving from where
-        MPI_GOOD_TAG, &     !<=== receiving tag
-        cartesian_comm, &     !<=== handle of Cartesian coordinates
-        istatus, &     !<=== istatus
-        ierr)                       !<=== error code
-    
+        !i,j-1
+            call mpi_sendrecv(mxll%Hx(1:nx, ny), &     !<=== sending
+            nx, &     !<=== the size
+            mpi_double_precision, &     !<=== type
+            Ynext, &     !<=== where sending
+            MPI_GOOD_TAG, &     !<=== sending tag
+            mxll%Hx(1:nx, 0), &     !<=== receiving
+            nx, &     !<=== the size
+            mpi_double_precision, &     !<=== type
+            Yprev, &     !<=== receiving from where
+            MPI_GOOD_TAG, &     !<=== receiving tag
+            cartesian_comm, &     !<=== handle of Cartesian coordinates
+            istatus, &     !<=== istatus
+            ierr)                       !<=== error code
+        !i-1,j
+        call mpi_sendrecv(mxll%Hy(nx, 1:ny), &     !<=== sending
+                ny, &     !<=== the size
+                mpi_double_precision, &     !<=== type
+                Xnext, &     !<=== where sending
+                MPI_GOOD_TAG, &     !<=== sending tag
+                mxll%Hy(0, 1:ny), &     !<=== receiving
+                ny, &     !<=== the size
+                mpi_double_precision, &     !<=== type
+                Xprev, &     !<=== receiving from where
+                MPI_GOOD_TAG, &     !<=== receiving tag
+                cartesian_comm, &     !<=== handle of Cartesian coordinates
+                istatus, &     !<=== istatus
+                ierr)                       !<=== error code
     end if
 
-#else
+    if (mxll%mode == TEZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
+        !i-1,j
+        call mpi_sendrecv(mxll%Hz(nx, 1:ny), &     !<=== sending
+                ny, &     !<=== the size
+                mpi_double_precision, &     !<=== type
+                Xnext, &     !<=== where sending
+                MPI_GOOD_TAG, &     !<=== sending tag
+                mxll%Hz(0, 1:ny), &     !<=== receiving
+                ny, &     !<=== the size
+                mpi_double_precision, &     !<=== type
+                Xprev, &     !<=== receiving from where
+                MPI_GOOD_TAG, &     !<=== receiving tag
+                cartesian_comm, &     !<=== handle of Cartesian coordinates
+                istatus, &     !<=== istatus
+                ierr)                       !<=== error code
+        !i,j-1
+        call mpi_sendrecv(mxll%Hz(1:nx, ny), &     !<=== sending
+                nx, &     !<=== the size
+                mpi_double_precision, &     !<=== type
+                Ynext, &     !<=== where sending
+                MPI_GOOD_TAG, &     !<=== sending tag
+                mxll%Hz(1:nx, 0), &     !<=== receiving
+                nx, &     !<=== the size
+                mpi_double_precision, &     !<=== type
+                Yprev, &     !<=== receiving from where
+                MPI_GOOD_TAG, &     !<=== receiving tag
+                cartesian_comm, &     !<=== handle of Cartesian coordinates
+                istatus, &     !<=== istatus
+                ierr)                       !<=== error code      
+    end if
+    
+#else 
+    return 
+#endif    
 
-    return
-
-#endif
-
-end subroutine exchange_E_field_2D
+end subroutine exchange_H_field_2D
 
 !###################################################################################################
 
@@ -720,94 +859,6 @@ subroutine exchange_H_field_3D(mxll)
 #endif    
 
 end subroutine exchange_H_field_3D
-
-!###################################################################################################
-
-subroutine exchange_H_field_2D(mxll)
-    class(TMxll_2D), intent(inout) :: mxll
-
-    integer :: nx
-    integer :: ny
-    
-#ifdef USE_MPI
-    integer :: ierr
-    integer :: istatus(MPI_STATUS_SIZE)
-
-    nx = mxll%nx
-    ny = mxll%ny
-
-    !:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::!
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Expanding arrays of H  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
-    !:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::!
-    
-
-    if (mxll%mode == TMZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
-        !i,j-1
-            call mpi_sendrecv(mxll%Hx(1:nx, ny), &     !<=== sending
-            nx, &     !<=== the size
-            mpi_double_precision, &     !<=== type
-            Ynext, &     !<=== where sending
-            MPI_GOOD_TAG, &     !<=== sending tag
-            mxll%Hx(1:nx, 0), &     !<=== receiving
-            nx, &     !<=== the size
-            mpi_double_precision, &     !<=== type
-            Yprev, &     !<=== receiving from where
-            MPI_GOOD_TAG, &     !<=== receiving tag
-            cartesian_comm, &     !<=== handle of Cartesian coordinates
-            istatus, &     !<=== istatus
-            ierr)                       !<=== error code
-        !i-1,j
-        call mpi_sendrecv(mxll%Hy(nx, 1:ny), &     !<=== sending
-                ny, &     !<=== the size
-                mpi_double_precision, &     !<=== type
-                Xnext, &     !<=== where sending
-                MPI_GOOD_TAG, &     !<=== sending tag
-                mxll%Hy(0, 1:ny), &     !<=== receiving
-                ny, &     !<=== the size
-                mpi_double_precision, &     !<=== type
-                Xprev, &     !<=== receiving from where
-                MPI_GOOD_TAG, &     !<=== receiving tag
-                cartesian_comm, &     !<=== handle of Cartesian coordinates
-                istatus, &     !<=== istatus
-                ierr)                       !<=== error code
-    end if
-
-    if (mxll%mode == TEZ_2D_MODE .or. mxll%mode == FULL_2D_MODE) then
-        !i-1,j
-        call mpi_sendrecv(mxll%Hz(nx, 1:ny), &     !<=== sending
-                ny, &     !<=== the size
-                mpi_double_precision, &     !<=== type
-                Xnext, &     !<=== where sending
-                MPI_GOOD_TAG, &     !<=== sending tag
-                mxll%Hz(0, 1:ny), &     !<=== receiving
-                ny, &     !<=== the size
-                mpi_double_precision, &     !<=== type
-                Xprev, &     !<=== receiving from where
-                MPI_GOOD_TAG, &     !<=== receiving tag
-                cartesian_comm, &     !<=== handle of Cartesian coordinates
-                istatus, &     !<=== istatus
-                ierr)                       !<=== error code
-        !i,j-1
-        call mpi_sendrecv(mxll%Hz(1:nx, ny), &     !<=== sending
-                nx, &     !<=== the size
-                mpi_double_precision, &     !<=== type
-                Ynext, &     !<=== where sending
-                MPI_GOOD_TAG, &     !<=== sending tag
-                mxll%Hz(1:nx, 0), &     !<=== receiving
-                nx, &     !<=== the size
-                mpi_double_precision, &     !<=== type
-                Yprev, &     !<=== receiving from where
-                MPI_GOOD_TAG, &     !<=== receiving tag
-                cartesian_comm, &     !<=== handle of Cartesian coordinates
-                istatus, &     !<=== istatus
-                ierr)                       !<=== error code      
-    end if
-    
-#else 
-    return 
-#endif    
-
-end subroutine exchange_H_field_2D
 
 !###################################################################################################
 

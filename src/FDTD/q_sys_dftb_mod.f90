@@ -101,7 +101,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     character(len=200) :: iomsg
     logical            :: atom_type_exists
     logical            :: periodic = .false. !This could be read from the file in the future
-    logical            :: ion_dyn = .false.
+    logical            :: ion_dyn
     logical            :: scc = .true. !This could be read from the file in the future
     real(dp)           :: scc_tol
     integer            :: n_hsd
@@ -361,7 +361,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
         call setChildValue(this%pElecDyn, "TimeStep", this%dt)
         call setChildValue(this%pElecDyn, "FieldStrength", 1.0_dp)
      
-        if (this%dyn_type == DFTB_EHREN_DYN) ion_dyn = .true.
+        ion_dyn = (this%dyn_type == DFTB_EHREN_DYN)
      
         call setChildValue(this%pElecDyn, "IonDynamics", ion_dyn)
         call setChildValue(this%pElecDyn, "InitialTemperature", 0.0_dp)

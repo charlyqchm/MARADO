@@ -379,12 +379,20 @@ contains
             rank_counter = 0
             n = 1 
             do i = 1, this%n_systems
-                global_i  = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)/2)
-                
+                global_i  = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
+
+                rank_coor(1) = int((global_i-1)/grid_Ndims(1))
+                rank_coor(2) = 0
+                rank_coor(3) = 0
+
+                call MPI_Cart_rank(mpi_cart_comm, rank_coor(1), aux_rank, ierr)
+
                 this%map(i,1) = rank_counter
-                this%map(i,2) = 0
-                this%map(i,3) = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)/2)
-                
+                this%map(i,2) = aux_rank
+
+                this%map(i,3) = MOD(global_i, grid_Ndims(1))
+                if (MOD(global_i, grid_Ndims(1)) == 0) this%map(i,3) = grid_Ndims(1)
+
                 if (rank_counter < n_left) then
                     if (n >= n_base_loc + 1) then
                         rank_counter = rank_counter + 1
@@ -558,12 +566,20 @@ contains
             rank_counter = 0
             n = 1 
             do i = 1, this%n_systems
-                global_i = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)/2)
+                global_i = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
 
                 do ii = -this%n_ker, this%n_ker
+
+                    rank_coor(1) = int((ii+global_i-1)/grid_Ndims(1))
+                    rank_coor(2) = 0
+                    rank_coor(3) = 0
+                    call MPI_Cart_rank(mpi_cart_comm, rank_coor(1), aux_rank, ierr)
+
                     this%kernel_map(i,ii,0,0,1) = rank_counter
-                    this%kernel_map(i,ii,0,0,2) = 0
-                    this%kernel_map(i,ii,0,0,3) = ii + global_i
+                    this%kernel_map(i,ii,0,0,2) = aux_rank
+                    this%kernel_map(i,ii,0,0,3) = MOD(ii+global_i, grid_Ndims(1))
+                    if (this%kernel_map(i,ii,0,0,3) == 0) this%kernel_map(i,ii,0,0,3) = grid_Ndims(1)
+                    
                 end do
 
                 if (rank_counter < n_left) then

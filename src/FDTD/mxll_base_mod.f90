@@ -13,8 +13,8 @@ module mxll_base_mod
         integer  :: n_media
         integer  :: npml
         integer  :: mode
-        real(dp) :: time
-        real(dp) :: t_skip
+        real(dp) :: time   = 0.0_dp
+        real(dp) :: t_skip = 0.0_dp
         real(dp) :: dt_eps0
         real(dp) :: dt_mu0
         real(dp) :: dt

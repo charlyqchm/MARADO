@@ -442,7 +442,7 @@ def _dftb_params_to_hsd(params, indent=0):
 def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
                               dynamics_type=None, print_coordinates=False,
                               print_charges=False, euler_steps=500,
-                              atom_types_list=None, max_angular_momentum_list=None, scc_tolerance=1e-6,
+                              atom_types_list=None, max_angular_momentum_list=None, scc_tolerance=1e-10,
                               atoms_list=None, atom_coordinates=None, 
                               initial_velocities=None, external_src_file=None, dftb_params=None,
                               help=False):

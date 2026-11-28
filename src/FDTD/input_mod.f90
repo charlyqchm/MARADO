@@ -93,17 +93,16 @@ subroutine read_input_file(boundaries, mode_2D, dimensions, npml, grid_Ndims, &
     mpi_dims(2) = mpi_procs_per_axis(2)
     mpi_dims(3) = mpi_procs_per_axis(3)
 
-    if (mxll_dimensions > 1) then
-        grid_Ndims(1)  = int(mxll_box_size(1)/mxll_dr/mpi_dims(1))
-        grid_Ndims(2)  = int(mxll_box_size(2)/mxll_dr/mpi_dims(2))
-        grid_Ndims(3)  = int(mxll_box_size(3)/mxll_dr/mpi_dims(3))
-    else if (mxll_dimensions == 1) then
-        grid_Ndims(1)  = int(mxll_box_size(1)/mxll_dr)
-        grid_Ndims(2)  = int(mxll_box_size(2)/mxll_dr)
-        grid_Ndims(3)  = int(mxll_box_size(3)/mxll_dr)
-    end if
+    grid_Ndims(1)  = int(mxll_box_size(1)/mxll_dr/mpi_dims(1))
+    grid_Ndims(2)  = int(mxll_box_size(2)/mxll_dr/mpi_dims(2))
+    grid_Ndims(3)  = int(mxll_box_size(3)/mxll_dr/mpi_dims(3))
 
 #else
+
+    mpi_dims(1) = 1
+    mpi_dims(2) = 1
+    mpi_dims(3) = 1
+
     grid_Ndims(1)  = int(mxll_box_size(1)/mxll_dr)
     grid_Ndims(2)  = int(mxll_box_size(2)/mxll_dr)
     grid_Ndims(3)  = int(mxll_box_size(3)/mxll_dr)
@@ -193,6 +192,52 @@ subroutine read_input_file(boundaries, mode_2D, dimensions, npml, grid_Ndims, &
             error stop
         end select
     end do
+
+#ifdef USE_MPI
+
+    if (boundaries(1) == CPML_BOUNDARIES) then
+
+        if (mpi_dims(1) == 1) then
+            write (*, '("Error: CPML boundaries require more than one MPI process in the x-direction")')
+            error stop
+        end if
+
+        if (npml > grid_Ndims(1)) then
+            write (*, '("Error: npml exceeds the grid size in the x-dimension of the local rank grid")')
+            error stop
+        end if
+
+    end if
+
+    if (boundaries(2) == CPML_BOUNDARIES .and. dimensions > 1) then
+
+        if (mpi_dims(2) == 1) then
+            write (*, '("Error: CPML boundaries require more than one MPI process in the y-direction")')
+            error stop
+        end if
+
+        if (npml > grid_Ndims(2)) then
+            write (*, '("Error: npml exceeds the grid size in the y-dimension of the local rank grid")')
+            error stop
+        end if
+
+    end if
+
+    if (boundaries(3) == CPML_BOUNDARIES .and. dimensions == 3) then
+
+        if (mpi_dims(3) == 1) then
+            write (*, '("Error: CPML boundaries require more than one MPI process in the z-direction")')
+            error stop
+        end if
+
+        if (npml > grid_Ndims(3)) then
+            write (*, '("Error: npml exceeds the grid size in the z-dimension of the local rank grid")')
+            error stop
+        end if
+
+    end if
+
+#endif
 
 end subroutine read_input_file
 

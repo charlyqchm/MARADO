@@ -20,7 +20,7 @@ program mxim_mxll
     integer                     :: boundaries(3)
     integer                     :: mode_2D
     integer                     :: mpi_coords(3) = 0
-    integer                     :: mpi_dims(3)   = 1
+    integer                     :: mpi_dims(3)
     integer                     :: myrank = 0
     integer                     :: dimensions
     integer                     :: npml

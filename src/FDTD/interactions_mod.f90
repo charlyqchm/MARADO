@@ -34,22 +34,18 @@ subroutine point_source_interactions(mxll, sources)
     select type(mxll)
     class is(TMxll_1D)
 
-#ifdef USE_MPI
-        if (.not. allocated(mxll%Ex)) return
-#endif
-
         do s=1, sources%n_p_src
             n_ker_max   = sources%points(s)%n_ker_max
             n_ker_x_min = sources%points(s)%n_ker_x_min
-            n_ker_y_min = sources%points(s)%n_ker_y_min
-            n_ker_z_min = sources%points(s)%n_ker_z_min
             
             select case (sources%points(s)%polarization)
             case ('x')
                 do i = n_ker_x_min, n_ker_max
-                    i_id = sources%points(s)%ind_i(i,1,1)
-                    J_av = sources%points(s)%J_mat(i,1,1)
-                    mxll%Ex(i_id) = mxll%Ex(i_id) + c_src * J_av
+                    if (sources%points(s)%in_this_rank(i,1,1)) then
+                        i_id = sources%points(s)%ind_i(i,1,1)
+                        J_av = sources%points(s)%J_mat(i,1,1)
+                        mxll%Ex(i_id) = mxll%Ex(i_id) + c_src * J_av
+                    end if
                 end do
             case default
                 print *, "Error: Unknown source direction in 1D mxll."
@@ -2472,15 +2468,9 @@ subroutine send_J_to_E_1D_ranks(mxll, q_group, myrank)
     integer :: ierr
     integer :: istatus(MPI_STATUS_SIZE)
 
-
-    if (myrank == 0) then
-        mxll%Jx_old = mxll%Jx
-    end if
-
-#else
-    mxll%Jx_old = mxll%Jx
 #endif
-
+    
+    mxll%Jx_old = mxll%Jx
     
 #ifdef USE_MPI    
     
@@ -2560,9 +2550,7 @@ subroutine send_J_to_E_1D_ranks(mxll, q_group, myrank)
         end do
     end select
 
-    if (myrank == 0) then
-        mxll%dJx = (mxll%Jx - mxll%Jx_old)/q_group%dt
-    end if
+    mxll%dJx = (mxll%Jx - mxll%Jx_old)/q_group%dt
 
 #else
 

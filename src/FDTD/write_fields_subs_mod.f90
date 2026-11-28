@@ -26,8 +26,8 @@ subroutine write_1D_header(detectors, n_detectors, time, print_det_step, &
     real(dp)        , intent(in) :: dr
 
     integer  :: i
-    real(dp) :: z
-    integer  :: nz
+    real(dp) :: x
+    integer  :: nx
 
     character(len=20) :: directory = "./output_detector"
     character(len=20) :: number
@@ -37,7 +37,7 @@ subroutine write_1D_header(detectors, n_detectors, time, print_det_step, &
 
     if (myrank /= 0) return
 
-    nz = grid_Ndims(1)
+    nx = grid_Ndims(1)
 
 
     do i = 1, n_detectors
@@ -64,22 +64,22 @@ subroutine write_1D_header(detectors, n_detectors, time, print_det_step, &
 
                 close (funit)
 
-        case (Hy_FIELD)
+            case (Hy_FIELD)
 
-            full_dirname = trim(directory) // "_" // trim(number) // "/Hy_line_z_" // &
-                                    trim(print_number) // ".dat"
+                full_dirname = trim(directory) // "_" // trim(number) // "/Hy_line_z_" // &
+                                        trim(print_number) // ".dat"
 
-            open(newunit=funit, file=trim(full_dirname), status='replace', &
-                    action='write', iostat=ierr)
+                open(newunit=funit, file=trim(full_dirname), status='replace', &
+                        action='write', iostat=ierr)
 
-            write(funit, '("# Time = ", ES18.8, " (a.u.)")') time    
-            write(funit, '("# z (nm)                   Hy (a.u.)")')
+                write(funit, '("# Time = ", ES18.8, " (a.u.)")') time    
+                write(funit, '("# z (nm)                   Hy (a.u.)")')
 
-            close (funit)
+                close (funit)
+
+            end select
 
         end select
-
-    end select
     end do
 
 end subroutine write_1D_header
@@ -101,8 +101,10 @@ subroutine write_1D_field(detectors, mxll, n_detectors, print_det_step, time, &
 
     integer  :: n
     integer  :: i
-    integer  :: k_ndx
-    real(dp) :: z
+    integer  :: i_ndx
+    integer  :: nx
+    integer  :: nx_tot
+    real(dp) :: x
 
     character(len=20) :: directory = "./output_detector"
     character(len=20) :: number
@@ -111,9 +113,24 @@ subroutine write_1D_field(detectors, mxll, n_detectors, print_det_step, time, &
     character(len=99) :: full_dirname
     integer           :: ierr, funit
 
-    if (myrank /= 0) return
+#ifdef USE_MPI
+    integer :: rank_iter, nprocs_mpi
+#endif
+
+    nx = grid_Ndims(1)
+
+    nx_tot = grid_Ndims(1) * mpi_dims(1)
+
+#ifdef USE_MPI
+
+    nprocs_mpi = mpi_dims(1)*mpi_dims(2)*mpi_dims(3)
+    do rank_iter = 0, nprocs_mpi-1
+        if (myrank == rank_iter) then
+#endif
 
     do i = 1, n_detectors
+
+        if (detectors(i)%detect_rank) then  !---- Here it checks if the rank has a detector
 
         write(number, '(I7.7)') i
         write(print_number, '(I9.9)') print_det_step
@@ -131,8 +148,8 @@ subroutine write_1D_field(detectors, mxll, n_detectors, print_det_step, time, &
                 open(newunit=funit, file=trim(full_dirname), status='old', &
                     action='write', position='append', iostat=ierr)
 
-                k_ndx = detectors(i)%indx_list(1,1)
-                write(funit, *) time, mxll%Ex(k_ndx)
+                i_ndx = detectors(i)%indx_list(1,1)
+                write(funit, *) time, mxll%Ex(i_ndx)
                 close(funit)
 
             case (Hy_FIELD)
@@ -141,8 +158,8 @@ subroutine write_1D_field(detectors, mxll, n_detectors, print_det_step, time, &
                 open(newunit=funit, file=trim(full_dirname), status='old', &
                     action='write', position='append', iostat=ierr)
 
-                k_ndx = detectors(i)%indx_list(1,1)
-                write(funit, *) time, 0.5*(mxll%Hy(k_ndx-1)+mxll%Hy(k_ndx))
+                i_ndx = detectors(i)%indx_list(1,1)
+                write(funit, *) time, 0.5*(mxll%Hy(i_ndx-1)+mxll%Hy(i_ndx))
                 close(funit)
 
             end select
@@ -153,17 +170,14 @@ subroutine write_1D_field(detectors, mxll, n_detectors, print_det_step, time, &
                 full_dirname = trim(directory) // "_" // trim(number) // "/Ex_line_" // &
                                trim(print_number) // ".dat"
 
-                open(newunit=funit, file=trim(full_dirname), status='replace', &
-                     action='write', iostat=ierr)
-
-                write(funit, '("# Time = ", ES18.8, " (a.u.)")') time    
-                write(funit, '("# z (nm)                   Ex (a.u.)")')
+                open(newunit=funit, file=trim(full_dirname), status='old', &
+                     position='append', action='write', iostat=ierr)
 
                 do n = 1, detectors(i)%nd
-                    k_ndx = detectors(i)%indx_list(n,1)
-                    z    = k_ndx*dr - int(grid_Ndims(1)/2)*dr
-                    z    = z*au_to_nm
-                    write(funit, *) z , mxll%Ex(k_ndx)
+                    i_ndx = detectors(i)%indx_list(n,1)
+                    x    = (i_ndx+nx*mpi_coords(1))*dr - int(nx_tot/2)*dr
+                    x    = x*au_to_nm
+                    write(funit, *) x , mxll%Ex(i_ndx)
                 end do
 
                 close(funit)
@@ -171,25 +185,31 @@ subroutine write_1D_field(detectors, mxll, n_detectors, print_det_step, time, &
             case (Hy_FIELD)
                 full_dirname = trim(directory) // "_" // trim(number) // "/Hy_line_z_" // &
                                trim(print_number) // ".dat"
-                open(newunit=funit, file=trim(full_dirname), status='replace', &
-                     action='write', iostat=ierr)
-
-                write(funit, '("# Time = ", ES18.8, " (a.u.)")') time    
-                write(funit, '("# z (nm)                   Hy (a.u.)")')
+                open(newunit=funit, file=trim(full_dirname), status='old', &
+                     position='append', action='write', iostat=ierr)
 
                 do n = 1, detectors(i)%nd
-                    k_ndx = detectors(i)%indx_list(n,1)
-                    z    = k_ndx*dr - int(grid_Ndims(1)/2)*dr
-                    z    = z*au_to_nm
-                    write(funit, *) z , 0.5*(mxll%Hy(k_ndx-1)+mxll%Hy(k_ndx))
+                    i_ndx = detectors(i)%indx_list(n,1)
+                    x    = (i_ndx+nx*mpi_coords(1))*dr - int(nx_tot/2)*dr
+                    x    = x*au_to_nm
+                    write(funit, *) x , 0.5*(mxll%Hy(i_ndx-1)+mxll%Hy(i_ndx))
                 end do
 
                 close(funit)
             end select
         end select
 
+        end if  !---- End of detect_rank check
+
     end do
-                        
+
+    
+#ifdef USE_MPI
+        end if
+        call mpi_barrier(MPI_COMM_WORLD, ierr)
+    end do
+#endif
+
 end subroutine write_1D_field
 
 !###################################################################################################

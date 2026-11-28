@@ -200,16 +200,20 @@ contains
 
 !###################################################################################################
 
-    subroutine read_init_media_1D(media, n_media, eps_x, grid_Ndims, dr, media_map, nz, dt)
+    subroutine read_init_media_1D(media, n_media, eps_x, grid_Ndims, dr, media_map, nx, dt, &
+                                  mpi_coords, mpi_dims)
 
         type(TClassicalMedium), allocatable, intent(inout) :: media(:)
         integer               , allocatable, intent(inout) :: media_map(:)
         integer , intent(in)  :: n_media
-        integer , intent(in)  :: nz
+        integer , intent(in)  :: nx
         integer , intent(in)  :: grid_Ndims(3)
+        integer , intent(in)  :: mpi_coords(3)
+        integer , intent(in)  :: mpi_dims(3)
         real(dp), intent(in)  :: dr
         real(dp), intent(in)  :: dt
         real(dp), allocatable, intent(inout) :: eps_x(:)
+
         character(len=20) :: file_name = "medium_"
         character(len=20) :: file_exten = ".in"
         character(len=20) :: file_number
@@ -217,19 +221,32 @@ contains
         character(len=20) :: medium_type_ch
         character(len=10) :: material_type
         integer           :: ierr, funit
-        integer           :: n
+        integer           :: i, n
         integer           :: i_ndx
+        integer           :: i_min, i_max
+        integer           :: ii
+        integer           :: nx_tot
+        integer           :: one_zero_i
         real(dp)          :: x
         real(dp)          :: eps_read
         real(dp)          :: omegaD
         real(dp)          :: GammaD
 
-        if (.not. allocated(media_map)) allocate(media_map(nz))
+        integer, allocatable :: media_map_aux(:)
+
+        if (.not. allocated(media_map)) allocate(media_map(nx))
         media_map = 0
         
+        allocate(media_map_aux(nx*mpi_dims(1)))
+        media_map_aux = 0
+
         if (n_media == 0) return
-        
-        if (.not. allocated(media))     allocate(media(n_media))
+        if (.not. allocated(media)) allocate(media(n_media))
+
+        i_min = mpi_coords(1)*nx + 1
+        i_max = (mpi_coords(1)+1)*nx
+
+        nx_tot = nx*mpi_dims(1)
 
         do n = 1, n_media
 
@@ -257,26 +274,6 @@ contains
                     call media(n)%init_classical_medium(medium_type_ch=medium_type_ch)
                     read (unit=funit, fmt=*) eps_read
 
-                    do
-                        read (unit=funit, fmt=*, iostat=ierr) x
-                        if (ierr /= 0) exit
-
-                        x = x*nm_to_au
-
-                        i_ndx = nint(x/dr) + int(grid_Ndims(1)/2)
-
-                        eps_x(i_ndx) = 1.0d0/eps_read ! Store the inverse of eps_r for faster calculations
-
-                        if (eps_read /= M_ONE) then
-                            if (media_map(i_ndx)/= 0) then
-                                write (*, '("Error: medium ",I4.4," overlaps medium ",I4.4)') &
-                                media_map(i_ndx), n
-                            else
-                                media_map(i_ndx) = n
-                            end if
-                        end if
-
-                    end do                    
                 case ("drude")
                     read (unit=funit, fmt=*) omegaD, GammaD, eps_read
 
@@ -286,22 +283,7 @@ contains
                     call media(n)%init_classical_medium(medium_type_ch=medium_type_ch, &
                                                         omegaD=omegaD, GammaD=GammaD,  &
                                                         eps_r=eps_read, dt=dt)
-                    do
-                        read (unit=funit, fmt=*, iostat=ierr) x
-                        if (ierr /= 0) exit
-
-                        x = x*nm_to_au
-                        
-                        i_ndx = nint(x/dr) + int(grid_Ndims(1)/2)
-                       
-                        if (media_map(i_ndx)/= 0) then
-                            write (*, '("Error: medium ",I4.4," overlaps medium ",I4.4)') &
-                            media_map(i_ndx), n
-                        else
-                            media_map(i_ndx) = n
-                        end if
-                        
-                    end do
+                
                 case ("drude-lorentz")
                     read (unit=funit, fmt=*) material_type, eps_read
 
@@ -309,30 +291,61 @@ contains
                                                         material_type=material_type,   &
                                                         eps_r=eps_read, dt=dt)
 
-                    do 
-                        read (unit=funit, fmt=*, iostat=ierr) x
-                        if (ierr /= 0) exit
-
-                        x = x*nm_to_au
-
-                        i_ndx = nint(x/dr) + int(grid_Ndims(1)/2)
-
-                        if (media_map(i_ndx)/= 0) then
-                            write (*, '("Error: medium ",I4.4," overlaps medium ",I4.4)') &
-                            media_map(i_ndx), n
-                        else
-                            media_map(i_ndx) = n
-                        end if
-                    end do
                 case default
                     write (*, '("Error: medium type ",A," not recognized in",A)') &
                            trim(medium_type_ch), input_name
                     error stop
             end select
 
+            do
+
+                read (unit=funit, fmt=*, iostat=ierr) x
+                if (ierr /= 0) exit
+                
+                x = x*nm_to_au
+
+                ii = nint(x/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
+
+                if (media_map_aux(ii)/= 0) then
+                    write (*, '("Error: medium ",I4.4," overlaps medium ",I4.4)') &
+                    media_map_aux(ii), n
+                else
+                    media_map_aux(ii) = n
+                end if
+
+            end do
+
             close (funit)
 
         end do
+
+        do n=1, n_media
+        do i=1, nx_tot
+            if (i >= i_min .and. i <= i_max) then
+
+                i_ndx = i - i_min + 1
+
+                if (media_map_aux(i) == n) then
+                
+                    media_map(i_ndx) = n
+                
+                end if
+
+            end if
+        end do
+        end do
+
+        do n=1, n_media
+            if (media(n)%medium_type == DIELECTRIC_MEDIUM) then
+                do i=1, nx
+                    if (media_map(i) == n ) then
+                        eps_x(i) = 1.0d0/media(n)%eps_r
+                    end if
+                end do
+            end if
+        end do
+
+        deallocate(media_map_aux)
 
     end subroutine read_init_media_1D
 

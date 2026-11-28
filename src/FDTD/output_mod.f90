@@ -71,9 +71,6 @@ subroutine write_modified_variables(dt, dt_q, dr,Nt, Nt_q, grid_Ndims, dimension
     n_total_ranks = mpi_dims(1)*mpi_dims(2)*mpi_dims(3)
 
     if (dimensions == 1) then
-        x_min = (-int(grid_Ndims(1)/2) + 1)*dr
-        x_max = ( int(grid_Ndims(1)/2)    )*dr
-        n_total_ranks = 1
         n_total_grid_points_per_node = grid_Ndims(1)
     else if (dimensions == 2) then
         n_total_grid_points_per_node = grid_Ndims(1)*grid_Ndims(2)
@@ -150,8 +147,6 @@ subroutine init_detectors_outputs(n_detectors, t_det_print, dt_det_print, detect
         write(*, *) "Error: dt_det_print must be greater than Maxwell dt."
         error stop
     end if
-
-    if (dimensions == 1 .and. myrank /= 0) return
 
     if (.not. allocated(detectors)) allocate(detectors(n_detectors))
 
@@ -233,7 +228,7 @@ subroutine init_detectors_outputs(n_detectors, t_det_print, dt_det_print, detect
                 if (dimensions == 1 ) then
                     x = 0.0
                     y = 0.0
-                    z = detectors(i)%k_min*dr - int(grid_Ndims(1)/2)*dr
+                    z = detectors(i)%i_min*dr - int(mpi_dims(1)*grid_Ndims(1)/2)*dr
                 else
                     x = detectors(i)%i_min*dr - int(mpi_dims(1)*grid_Ndims(1)/2)*dr
                     y = detectors(i)%j_min*dr - int(mpi_dims(2)*grid_Ndims(2)/2)*dr
@@ -247,22 +242,22 @@ subroutine init_detectors_outputs(n_detectors, t_det_print, dt_det_print, detect
                 select case (detectors(i)%field)
                 case (Ex_FIELD)
                     write(funit, '("# Time (a.u.)              Ex (a.u.),      &
-                    &x = ", F10.5, " nm,   y = ", F10.5, " nm,   z = ", F10.5, " nm")') x, y, z
+                    &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Ey_FIELD)
                     write(funit, '("# Time (a.u.)              Ey (a.u.),      &
-                    &x = ", F10.5, " nm,   y = ", F10.5, " nm,   z = ", F10.5, " nm")') x, y, z
+                    &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Ez_FIELD)
                     write(funit, '("# Time (a.u.)              Ez (a.u.),      &
-                    &x = ", F10.5, " nm,   y = ", F10.5, " nm,   z = ", F10.5, " nm")') x, y, z
+                    &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Hx_FIELD)
                     write(funit, '("# Time (a.u.)              Hx (a.u.),      &
-                    &x = ", F10.5, " nm,   y = ", F10.5, " nm,   z = ", F10.5, " nm")') x, y, z
+                    &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Hy_FIELD)
                     write(funit, '("# Time (a.u.)              Hy (a.u.),      &
-                    &x = ", F10.5, " nm,   y = ", F10.5, " nm,   z = ", F10.5, " nm")') x, y, z
+                    &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Hz_FIELD)
                     write(funit, '("# Time (a.u.)              Hz (a.u.),      &
-                    &x = ", F10.5, " nm,   y = ", F10.5, " nm,   z = ", F10.5, " nm")') x, y, z
+                    &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 end select
                 close(funit)
             end if
@@ -310,7 +305,6 @@ subroutine write_detectors_outputs(detectors, mxll, n_detectors, t_step, print_d
 
     if (MOD(t_step, t_det_print) /= 0) return
     if (n_detectors == 0) return
-    if (mxll%dimensions == 1 .and. myrank /= 0) return
 
     select type (mxll)
     class is (TMxll_1D)
