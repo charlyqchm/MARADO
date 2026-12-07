@@ -124,7 +124,7 @@ contains
             Xnext = MPI_PROC_NULL    !<~~~ making sure we don't send/receive outside of the grid
         endif
 
-        if (ndims == 2) then
+        if (ndims >= 2) then
 
             !~~~~=== map of neighbors for Y ===~~~~!
             call mpi_cart_shift(&

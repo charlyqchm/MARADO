@@ -385,7 +385,7 @@ contains
                 rank_coor(2) = 0
                 rank_coor(3) = 0
 
-                call MPI_Cart_rank(mpi_cart_comm, rank_coor(1), aux_rank, ierr)
+                call MPI_Cart_rank(mpi_cart_comm, rank_coor(:1), aux_rank, ierr)
 
                 this%map(i,1) = rank_counter
                 this%map(i,2) = aux_rank
@@ -573,13 +573,13 @@ contains
                     rank_coor(1) = int((ii+global_i-1)/grid_Ndims(1))
                     rank_coor(2) = 0
                     rank_coor(3) = 0
-                    call MPI_Cart_rank(mpi_cart_comm, rank_coor(1), aux_rank, ierr)
+                    call MPI_Cart_rank(mpi_cart_comm, rank_coor(:1), aux_rank, ierr)
 
                     this%kernel_map(i,ii,0,0,1) = rank_counter
                     this%kernel_map(i,ii,0,0,2) = aux_rank
                     this%kernel_map(i,ii,0,0,3) = MOD(ii+global_i, grid_Ndims(1))
                     if (this%kernel_map(i,ii,0,0,3) == 0) this%kernel_map(i,ii,0,0,3) = grid_Ndims(1)
-                    
+
                 end do
 
                 if (rank_counter < n_left) then

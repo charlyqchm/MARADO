@@ -626,12 +626,12 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
         end if
     end if
 
-    i_min  = FLOOR(x_min/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-    i_max  = FLOOR(x_max/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-    j_min  = FLOOR(y_min/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
-    j_max  = FLOOR(y_max/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
-    k_min  = FLOOR(z_min/dr) + int(grid_Ndims(3)*mpi_dims(3)/2)
-    k_max  = FLOOR(z_max/dr) + int(grid_Ndims(3)*mpi_dims(3)/2)
+    i_min  = NINT(x_min/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+    i_max  = NINT(x_max/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+    j_min  = NINT(y_min/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
+    j_max  = NINT(y_max/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
+    k_min  = NINT(z_min/dr) + INT(grid_Ndims(3)*mpi_dims(3)/2)
+    k_max  = NINT(z_max/dr) + INT(grid_Ndims(3)*mpi_dims(3)/2)
 
     if (.not. this%limited_axis(1)) then
         i_min = 1
@@ -1270,22 +1270,22 @@ subroutine determine_indx_and_ranks(this, dr, grid_Ndims, mpi_coords, mpi_dims)
     select case (this%dim)
     case (1)
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,1,1) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
+            this%ind_i(i,1,1) = i+NINT(this%r0(1)/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
         end do
     case (2)
         do j = this%n_ker_y_min, this%n_ker_max
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,j,1) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-            this%ind_j(i,j,1) = j+int(this%r0(2)/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
+            this%ind_i(i,j,1) = i+NINT(this%r0(1)/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+            this%ind_j(i,j,1) = j+NINT(this%r0(2)/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
         end do
         end do
     case (3)
         do k = this%n_ker_z_min, this%n_ker_max
         do j = this%n_ker_y_min, this%n_ker_max
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,j,k) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-            this%ind_j(i,j,k) = j+int(this%r0(2)/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
-            this%ind_k(i,j,k) = k+int(this%r0(3)/dr) + int(grid_Ndims(3)*mpi_dims(3)/2)
+            this%ind_i(i,j,k) = i+NINT(this%r0(1)/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+            this%ind_j(i,j,k) = j+NINT(this%r0(2)/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
+            this%ind_k(i,j,k) = k+NINT(this%r0(3)/dr) + INT(grid_Ndims(3)*mpi_dims(3)/2)
         end do
         end do
         end do

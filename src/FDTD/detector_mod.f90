@@ -207,7 +207,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (1)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             if (this%i_min >= i_loc_min .and. this%i_min <= i_loc_max) then
                 nd = 1
@@ -223,8 +223,8 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Z_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
             
             do i = 1, nx
                 ii = i_loc_min - 1 + i
@@ -256,8 +256,8 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (2)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             ii = this%i_min
             jj = this%j_min
@@ -279,9 +279,9 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_X_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             jj = this%j_min
             if (jj >= j_loc_min .and. jj <= j_loc_max) then
@@ -312,9 +312,9 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Y_DETECTOR)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             ii = this%i_min
             if (ii >= i_loc_min .and. ii <= i_loc_max) then
@@ -345,10 +345,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_XY_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
 
             do j = 1, ny
             do i = 1, nx
@@ -390,9 +390,9 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (3)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
 
             ii = this%i_min
             jj = this%j_min
@@ -417,10 +417,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_X_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
 
             jj = this%j_min
             kk = this%k_min
@@ -456,10 +456,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Y_DETECTOR)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             ii = this%i_min
             kk = this%k_min
@@ -494,10 +494,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Z_DETECTOR)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             ii = this%i_min
             jj = this%j_min
@@ -532,11 +532,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_XY_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
 
             kk = this%k_min
             if (kk >= k_loc_min .and. kk <= k_loc_max) then
@@ -577,11 +577,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_YZ_DETECTOR)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             ii = this%i_min
             if (ii >= i_loc_min .and. ii <= i_loc_max) then
@@ -622,11 +622,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_ZX_DETECTOR)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             jj = this%j_min
             if (jj >= j_loc_min .and. jj <= j_loc_max) then
@@ -667,12 +667,12 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (VOLUME_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
 
             do k = 1, nz
             do j = 1, ny

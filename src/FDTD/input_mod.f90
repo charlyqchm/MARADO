@@ -93,9 +93,9 @@ subroutine read_input_file(boundaries, mode_2D, dimensions, npml, grid_Ndims, &
     mpi_dims(2) = mpi_procs_per_axis(2)
     mpi_dims(3) = mpi_procs_per_axis(3)
 
-    grid_Ndims(1)  = int(mxll_box_size(1)/mxll_dr/mpi_dims(1))
-    grid_Ndims(2)  = int(mxll_box_size(2)/mxll_dr/mpi_dims(2))
-    grid_Ndims(3)  = int(mxll_box_size(3)/mxll_dr/mpi_dims(3))
+    grid_Ndims(1)  = nint(mxll_box_size(1)/mxll_dr/mpi_dims(1))
+    grid_Ndims(2)  = nint(mxll_box_size(2)/mxll_dr/mpi_dims(2))
+    grid_Ndims(3)  = nint(mxll_box_size(3)/mxll_dr/mpi_dims(3))
 
 #else
 
@@ -103,9 +103,9 @@ subroutine read_input_file(boundaries, mode_2D, dimensions, npml, grid_Ndims, &
     mpi_dims(2) = 1
     mpi_dims(3) = 1
 
-    grid_Ndims(1)  = int(mxll_box_size(1)/mxll_dr)
-    grid_Ndims(2)  = int(mxll_box_size(2)/mxll_dr)
-    grid_Ndims(3)  = int(mxll_box_size(3)/mxll_dr)
+    grid_Ndims(1)  = nint(mxll_box_size(1)/mxll_dr)
+    grid_Ndims(2)  = nint(mxll_box_size(2)/mxll_dr)
+    grid_Ndims(3)  = nint(mxll_box_size(3)/mxll_dr)
 
 #endif
 
