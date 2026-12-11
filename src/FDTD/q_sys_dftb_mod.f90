@@ -14,6 +14,7 @@ module q_sys_dftb_mod
 
         character(len=20)    :: temp_file
         logical              :: print_coordinates
+        logical              :: print_velocities
         logical              :: print_charges
         logical              :: init_velocities
         integer              :: dyn_type
@@ -27,10 +28,12 @@ module q_sys_dftb_mod
 
         character(len=2)    , allocatable  :: atom_names(:)
         real(dp)            , allocatable  :: coor(:,:)
-        real(dp)            , allocatable  :: coor_old(:,:)
         real(dp)            , allocatable  :: coor_new(:,:)
+        real(dp)            , allocatable  :: coor_old(:,:)
         real(dp)            , allocatable  :: forces(:,:)
         real(dp)            , allocatable  :: vel(:,:)
+        real(dp)            , allocatable  :: vel_new(:,:)
+        real(dp)            , allocatable  :: vel_old(:,:)
         real(dp)            , allocatable  :: at_masses(:)
         real(dp)            , allocatable  :: at_charges(:)
 
@@ -89,6 +92,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     character(len=20)  :: input_name
     character(len=30)  :: print_coord_ch
     character(len=30)  :: print_charges_ch
+    character(len=30)  :: print_velocities_ch
     character(len=100) :: dyn_type_str
     character(len=100) :: external_src_file
     integer            :: n_atoms
@@ -137,10 +141,32 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     end if
 
     read (unit=funit, fmt=*, iostat=ierr) n_atoms, n_at_typ
-    read (unit=funit, fmt=*, iostat=ierr) dyn_type_str, print_coord_ch, print_charges_ch, euler_steps
+    read (unit=funit, fmt=*, iostat=ierr) dyn_type_str, print_coord_ch, print_charges_ch, print_velocities_ch, euler_steps
     
     this%print_coordinates = .false.
     this%print_charges = .false.
+    this%print_velocities = .false.
+
+    this%n_atoms = n_atoms
+    this%n_at_typ = n_at_typ
+    this%euler_steps = euler_steps
+
+    select case (trim(dyn_type_str))
+    case ('electrons')
+        this%dyn_type = DFTB_ELEC_DYN
+        if (this%print_coordinates) then
+            write(*,*) "Warning: print_coordinates flag is on, "
+            write(*,*) "but it will be ignored for electron dynamics."
+            this%print_coordinates = .false.
+        end if
+    case ('ehrenfest')
+        this%dyn_type = DFTB_EHREN_DYN
+    case ('born-oppenheimer')
+        this%dyn_type = DFTB_BO_DYN
+    case default
+        write(*,*) "Error: Unknown DFTB dynamics type ", trim(dyn_type_str)
+        stop
+    end select
 
     if (this%print_on) then
         
@@ -167,28 +193,22 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
             write(*,*) "Error: Unknown print charges flag ", trim(print_charges_ch)
             stop
         end if
+
+        if (print_velocities_ch == "print_velocities_on") then
+            this%print_velocities = .true.
+            if (this%dyn_type /= DFTB_BO_DYN) then
+                write(*,*) "Warning: print_velocities flag is on, "
+                write(*,*) "but it will be ignored for non-Born-Oppenheimer dynamics."
+                this%print_velocities = .false.
+            end if
+        else if (print_velocities_ch == "print_velocities_off") then
+            this%print_velocities = .false.
+        else
+            write(*,*) "Error: Unknown print velocities flag ", trim(print_velocities_ch)
+            stop
+        end if
     end if
 
-    this%n_atoms = n_atoms
-    this%n_at_typ = n_at_typ
-    this%euler_steps = euler_steps
-
-    select case (trim(dyn_type_str))
-    case ('electrons')
-        this%dyn_type = DFTB_ELEC_DYN
-        if (this%print_coordinates) then
-            write(*,*) "Warning: print_coordinates flag is on, "
-            write(*,*) "but it will be ignored for electron dynamics."
-            this%print_coordinates = .false.
-        end if
-    case ('ehrenfest')
-        this%dyn_type = DFTB_EHREN_DYN
-    case ('born-oppenheimer')
-        this%dyn_type = DFTB_BO_DYN
-    case default
-        write(*,*) "Error: Unknown DFTB dynamics type ", trim(dyn_type_str)
-        stop
-    end select
 
     this%init_velocities = .false.
     if (this%dyn_type == DFTB_BO_DYN .or. this%dyn_type == DFTB_EHREN_DYN) then
@@ -217,20 +237,24 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
 
     if (this%dyn_type == DFTB_BO_DYN .or. this%dyn_type == DFTB_EHREN_DYN) then
         if (this%init_velocities) then
-            if (.not. allocated(this%vel)) allocate(this%vel(3, n_atoms))
+            if (.not. allocated(this%coor_old)) allocate(this%coor_old(3, n_atoms))
+            if (.not. allocated(this%vel))     allocate(this%vel(3, n_atoms))
+            if (.not. allocated(this%vel_new)) allocate(this%vel_new(3, n_atoms))
+            if (.not. allocated(this%vel_old)) allocate(this%vel_old(3, n_atoms))
+            this%coor_old = M_ZERO
             this%vel = M_ZERO
+            this%vel_new = M_ZERO
+            this%vel_old = M_ZERO
         end if
     end if
 
     if (this%dyn_type == DFTB_BO_DYN) then
-        if (.not. allocated(this%coor_old))   allocate(this%coor_old(3, n_atoms))
         if (.not. allocated(this%coor_new))   allocate(this%coor_new(3, n_atoms))
         if (.not. allocated(this%forces))     allocate(this%forces(3, n_atoms))
         if (.not. allocated(this%at_masses))  allocate(this%at_masses(n_atoms))
 
         this%at_masses  = M_ZERO
         this%forces     = M_ZERO
-        this%coor_old   = M_ZERO
         this%coor_new   = M_ZERO
 
     end if 
@@ -558,20 +582,27 @@ subroutine td_propagate_dftb(this, tq_step, E_field_in)
 
         do i = 1, this%n_atoms
 
-            if (this%init_velocities .and. tq_step == 1 ) then
+            if (MOD(tq_step-1, this%euler_steps) == 0 .and. tq_step /= 1) then
+                this%vel(:, i) = this%vel_old(:, i)
+            end if
 
-                this%coor_new(:, i) = this%coor(:, i) + this%vel(:, i) * this%dt - &
-                                    0.5*(this%forces(:, i) / this%at_masses(i)) * this%dt**2
-            
+            if ((this%init_velocities .and. tq_step == 1) .or. (MOD(tq_step-1, this%euler_steps) == 0) ) then
+                this%vel_new(:, i) = this%vel(:, i) - 0.5*(this%forces(:, i) / this%at_masses(i)) * this%dt
+                this%vel_old(:, i) = this%vel(:, i) + 0.5*(this%forces(:, i) / this%at_masses(i)) * this%dt
             else
-                
-                this%coor_new(:, i) = 2.0d0*this%coor(:, i) - this%coor_old(:, i) - &
-                                    (this%forces(:, i) / this%at_masses(i)) * this%dt**2
+                this%vel_new(:, i) = this%vel_old(:, i) - (this%forces(:, i) / this%at_masses(i)) * this%dt
+            end if
+
+            this%coor_new(:, i) = this%coor(:, i) + this%vel_new(:, i) * this%dt
+            this%vel(:, i) = (this%vel_new(:, i) + this%vel_old(:, i)) / (2.0d0)
+
+            if (MOD(tq_step, this%euler_steps) == 0) then
+                this%coor_new(:, i) = this%coor(:, i) + this%vel(:, i) * this%dt
+                this%vel_new(:, i) = this%vel(:, i) - this%forces(:, i) / this%at_masses(i) * this%dt
             end if
 
             this%dipole(:) = this%dipole(:) + this%at_charges(i) * this%coor(:,i)
 
-            this%vel(:, i) = (this%coor_new(:, i) - this%coor_old(:, i)) / (2.0d0 * this%dt)
             vv = this%vel(1,i)**2 + this%vel(2,i)**2 + this%vel(3,i)**2
 
             this%Kinetic_Energy = this%Kinetic_Energy + 0.5d0 * this%at_masses(i) * vv
@@ -582,6 +613,7 @@ subroutine td_propagate_dftb(this, tq_step, E_field_in)
 
         this%coor_old = this%coor
         this%coor     = this%coor_new
+        this%vel_old  = this%vel_new
 
         this%dPt_dt = (this%dipole - this%dip_old) / this%dt
 
@@ -598,6 +630,8 @@ subroutine td_propagate_dftb(this, tq_step, E_field_in)
         this%at_charges = aux_at_charges(:,1)
 
         this%dPt_dt = (this%dipole - this%dip_old) / this%dt
+
+        this%coor_old = this%coor
 
     end if
 
@@ -641,23 +675,52 @@ subroutine write_output_dftb(this, time, i_group, print_q_step)
         write(funit, *) this%n_atoms
         write(funit, '("# Time = ", ES18.8, " (a.u.)")') time   
 
-        if (this%print_charges) then
-            do i = 1, this%n_atoms
-                write(funit, *) this%atom_names(i), &
-                                this%coor(1,i)/AA__Bohr, &
-                                this%coor(2,i)/AA__Bohr, &
-                                this%coor(3,i)/AA__Bohr, &
-                                this%at_charges(i)
-            end do
-        else
-            do i = 1, this%n_atoms
-                write(funit, *) this%atom_names(i), &
-                                this%coor(1,i)/AA__Bohr, &
-                                this%coor(2,i)/AA__Bohr, &
-                                this%coor(3,i)/AA__Bohr
-            end do
-        end if
+        if (this%print_velocities) then
+        
+            if (this%print_charges) then
+                do i = 1, this%n_atoms
+                    write(funit, *) this%atom_names(i), &
+                                    this%coor_old(1,i)/AA_to_au, &
+                                    this%coor_old(2,i)/AA_to_au, &
+                                    this%coor_old(3,i)/AA_to_au, &
+                                    this%vel(1,i)/AA_to_au*ps_to_au, &
+                                    this%vel(2,i)/AA_to_au*ps_to_au, &
+                                    this%vel(3,i)/AA_to_au*ps_to_au, &
+                                    this%at_charges(i)
+                end do
+            else
+                do i = 1, this%n_atoms
+                    write(funit, *) this%atom_names(i), &
+                                    this%coor_old(1,i)/AA_to_au, &
+                                    this%coor_old(2,i)/AA_to_au, &
+                                    this%coor_old(3,i)/AA_to_au, &
+                                    this%vel(1,i)/AA_to_au*ps_to_au, &
+                                    this%vel(2,i)/AA_to_au*ps_to_au, &
+                                    this%vel(3,i)/AA_to_au*ps_to_au
+                end do
+            end if
 
+        else
+
+            if (this%print_charges) then
+                do i = 1, this%n_atoms
+                    write(funit, *) this%atom_names(i), &
+                                    this%coor_old(1,i)/AA_to_au, &
+                                    this%coor_old(2,i)/AA_to_au, &
+                                    this%coor_old(3,i)/AA_to_au, &
+                                    this%at_charges(i)
+                end do
+            else
+                do i = 1, this%n_atoms
+                    write(funit, *) this%atom_names(i), &
+                                    this%coor_old(1,i)/AA_to_au, &
+                                    this%coor_old(2,i)/AA_to_au, &
+                                    this%coor_old(3,i)/AA_to_au
+                end do
+            end if
+
+        end if
+        
         close(funit)
 
     end if

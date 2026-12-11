@@ -445,7 +445,7 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
                               atom_types_list=None, max_angular_momentum_list=None, scc_tolerance=1e-10,
                               atoms_list=None, atom_coordinates=None, 
                               initial_velocities=None, external_src_file=None, dftb_params=None,
-                              help=False):
+                              help=False, print_velocities=False):
     
     if help:
         print("The following parameters can be set in the 'molecule_xxxxxxx.in' file for the Mxll simulation:")
@@ -458,6 +458,7 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
             "dynamics_type             -> Type of dynamics: \"electrons\", \"ehrenfest\" or \"born-oppenheimer\".\n"
             "print_coordinates         -> Whether to print the coordinates of the atoms at every time step: True or False. Default: False.\n"
             "print_charges             -> Whether to print the charges of the atoms at every time step: True or False. Default: False.\n"
+            "print_velocities          -> Whether to include velocities with coordinates for Born-Oppenheimer dynamics: True or False. Default: False.\n"
             "euler_steps               -> Number of time steps before to make one Euler step to reduce numerical noise. Default: 500.\n"
             "atom_types_list           -> List of strings with the name of the atoms in atom_list with no repetition.\n"
             "max_angular_momentum_list -> Orbital name of the maximum angular momentum for each atom type in atom_types_list.\n"
@@ -493,7 +494,13 @@ def dftb_molecule_file(file_number=1, n_atoms=None, n_atom_types=None,
     else:
         print_charges_str = "print_charges_off"
 
-    molecule_file.write("\"" + dynamics_type + "\"   \"" + print_coordinates_str + "\"   \"" + print_charges_str + "\"    " + str(euler_steps) + "\n")
+    if print_velocities:
+        print_velocities_str = "print_velocities_on"
+    else:
+        print_velocities_str = "print_velocities_off"
+
+    molecule_file.write("\"" + dynamics_type + "\"   \"" + print_coordinates_str + "\"   \"" + print_charges_str +
+                        "\"   \"" + print_velocities_str + "\"    " + str(euler_steps) + "\n")
 
 
     for i in range(n_atom_types):
