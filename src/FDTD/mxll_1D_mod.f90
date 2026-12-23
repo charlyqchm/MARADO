@@ -10,9 +10,11 @@ module mxll_1D_mod
 
         type(TClassicalMedium), allocatable :: media(:)
 
-        integer               :: nz
+        integer               :: nx
         integer               :: boundaries
-        logical               :: cpml_pos(2) = .false.
+        integer               :: n_cpml_sections
+        logical               :: cpml_pos(2) !Indicates if the rank has some of the
+                                             ! 2 possible CPML positions.
 
         integer      , allocatable :: media_map(:)
         real(dp)     , allocatable :: Ex(:)
@@ -68,21 +70,20 @@ contains
         real(dp), allocatable :: alphae(:), sige(:), kappae(:)
         real(dp), allocatable :: alphah(:), sigh(:), kappah(:)
 
-        integer  :: nz
+        integer  :: nx
         integer  :: kk, k
         integer  :: n_max_poles
+        integer  :: n_sec
         real(dp) :: sig_to_au
         real(dp) :: sigmaCPML
+        logical  :: rank_with_cpml
 
         this%dimensions = 1
 
-#ifdef USE_MPI
-        if (mpi_coords(1)/=0) return
-#endif
         sig_to_au =  C_to_au**2*sec_to_au/(kg_to_au*m_to_au**3)
 
-        nz              = grid_Ndims(1)
-        this%nz         = nz
+        nx              = grid_Ndims(1)
+        this%nx         = nx
         this%mode       = mode
         this%n_media    = n_media
         this%boundaries = boundaries(1)
@@ -92,15 +93,15 @@ contains
         this%dt         = dt
         this%npml       = npml
 
-        if (.not. allocated(this%Ex))       allocate(this%Ex(nz))
-        if (.not. allocated(this%Ex_old))   allocate(this%Ex_old(nz))       
-        if (.not. allocated(this%Hy))       allocate(this%Hy(nz-1))
-        if (.not. allocated(this%Jx))       allocate(this%Jx(nz))
-        if (.not. allocated(this%eps_x))    allocate(this%eps_x(nz))
-        if (.not. allocated(this%Jx_old))   allocate(this%Jx_old(nz))
-        if (.not. allocated(this%dJx))      allocate(this%dJx(nz))
-        if (.not. allocated(this%den_ez))   allocate(this%den_ez(nz))
-        if (.not. allocated(this%den_hz))   allocate(this%den_hz(nz))
+        if (.not. allocated(this%Ex))       allocate(this%Ex(nx+1))
+        if (.not. allocated(this%Ex_old))   allocate(this%Ex_old(nx+1))       
+        if (.not. allocated(this%Hy))       allocate(this%Hy(0:nx))
+        if (.not. allocated(this%Jx))       allocate(this%Jx(nx))
+        if (.not. allocated(this%eps_x))    allocate(this%eps_x(nx))
+        if (.not. allocated(this%Jx_old))   allocate(this%Jx_old(nx))
+        if (.not. allocated(this%dJx))      allocate(this%dJx(nx))
+        if (.not. allocated(this%den_ez))   allocate(this%den_ez(nx))
+        if (.not. allocated(this%den_hz))   allocate(this%den_hz(nx))
         
         this%Ex        = M_ZERO
         this%Ex_old    = M_ZERO      
@@ -113,7 +114,7 @@ contains
         this%eps_x     = M_ONE
 
         call read_init_media(this%media, this%n_media, this%eps_x, grid_Ndims, dr, &
-                             this%media_map, this%nz, dt)
+                             this%media_map, this%nx, dt, mpi_coords, mpi_dims)
 
 !Polarization grids are allocated even in the absence of a medium.
 !This avoids unnecessary checks during the time propagation loop.
@@ -128,17 +129,48 @@ contains
             end if
         end do
 
-        if (.not. allocated(this%PDx)) allocate(this%PDx(nz))
+        if (.not. allocated(this%PDx)) allocate(this%PDx(nx))
         this%PDx   = M_ZERO
 
-        if (.not. allocated(this%PLx))     allocate(this%PLx(nz, n_max_poles))
-        if (.not. allocated(this%PLx_old)) allocate(this%PLx_old(nz, n_max_poles))
+        if (.not. allocated(this%PLx))     allocate(this%PLx(nx, n_max_poles))
+        if (.not. allocated(this%PLx_old)) allocate(this%PLx_old(nx, n_max_poles))
         this%PLx     = M_ZERO
         this%PLx_old   = M_ZERO
 
-        if (this%boundaries == CPML_BOUNDARIES) then
-            if (.not. allocated(this%psiz_Exz))  allocate(this%psiz_Exz(2*npml))
-            if (.not. allocated(this%psiz_Hyz))  allocate(this%psiz_Hyz(2*(npml-1)))
+#ifdef USE_MPI
+        this%cpml_pos(1) = (mpi_coords(1) == 0) .and.&
+        this%boundaries == CPML_BOUNDARIES
+        this%cpml_pos(2) = (mpi_coords(1) == mpi_dims(1)-1) .and.&
+        this%boundaries == CPML_BOUNDARIES
+
+        n_sec                = 1
+        this%n_cpml_sections = n_sec
+#else
+        this%cpml_pos(1) = this%boundaries == CPML_BOUNDARIES
+        this%cpml_pos(2) = this%boundaries == CPML_BOUNDARIES
+
+        n_sec                = 2
+        this%n_cpml_sections = n_sec
+#endif
+            
+!Used only in the auxiliary grid mode to disable CPML on the first boundary.
+!The auxiliary grid run always in serial.
+        if (mode == AUX_GRID_MODE) then
+            this%cpml_pos(1) = .false.
+        end if
+
+        if (this%cpml_pos(1) .or. this%cpml_pos(2)) then
+
+            if (.not. allocated(this%psiz_Exz))  allocate(this%psiz_Exz(n_sec*npml))
+            if (.not. allocated(this%psiz_Hyz))  allocate(this%psiz_Hyz(n_sec*(npml-1)))
+            this%psiz_Exz  = 0.0d0
+            this%psiz_Hyz  = 0.0d0
+
+        end if
+
+        rank_with_cpml = this%cpml_pos(1) .or. this%cpml_pos(2)
+
+        if (rank_with_cpml) then
             if (.not. allocated(this%ce))        allocate(this%ce(npml))
             if (.not. allocated(this%be))        allocate(this%be(npml))
             if (.not. allocated(this%ch))        allocate(this%ch(npml))
@@ -150,18 +182,8 @@ contains
             if (.not. allocated(kappae))         allocate(kappae(npml))
             if (.not. allocated(kappah))         allocate(kappah(npml-1))
             
-            this%psiz_Exz  = 0.0d0
-            this%psiz_Hyz  = 0.0d0
 
             sigmaCPML = 0.8 * (m + 1) / (dr * (mu0 / eps0)**0.5)
-
-            this%cpml_pos(1) = .true.
-            this%cpml_pos(2) = .true.
-            
-            if (mode == AUX_GRID_MODE) then
-                this%cpml_pos(1) = .false.
-            end if
-
 
             do kk = 1, npml
                 sige(kk)   = sigmaCPML * ((npml - kk) / (npml - 1.0))**m
@@ -186,30 +208,38 @@ contains
                 this%ch(kk) = sigh(kk) * (this%bh(kk) - 1.0) / &
                         (sigh(kk) + kappah(kk) * alphah(kk)) / kappah(kk)
             end do
-        
-            kk=npml
-            do k=1,nz-1
-                if(k<=npml .and. this%cpml_pos(1))then
-                    this%den_ez(k)=1.0/(kappae(k)*dr)
-                else if(k>=(nz+1-npml ) .and. this%cpml_pos(2))then
-                    this%den_ez(k)=1.0/(kappae(kk)*dr)
-                    kk=kk-1
-                else
-                    this%den_ez(k)=1.0/dr
-                end if
-            end do
 
-            kk=npml-1
-            do k=1, nz-1
-                if(k<=(npml-1) .and. this%cpml_pos(1))then
-                    this%den_hz(k)=1.0/(kappah(k)*dr)
-                elseif(k>=(nz+1-npml) .and. this%cpml_pos(2))then
-                    this%den_hz(k)=1.0/(kappah(kk)*dr)
-                    kk=kk-1
-                else
-                    this%den_hz(k)=1.0/dr
-                endif
-            enddo
+            if(this%cpml_pos(1)) then
+                do k = 1, nx
+                    if (k<=npml) then
+                        this%den_ez(k) = 1.0 / (kappae(k) * dr)
+                    endif
+                end do
+
+                do k = 1, nx
+                    if (k<=(npml - 1)) then
+                        this%den_hz(k) = 1.0 / (kappah(k) * dr)
+                    endif
+                end do
+            end if
+
+            if(this%cpml_pos(2)) then    
+                kk = npml
+                do k = 1, nx-1
+                    if (k>=(nx + 1 - npml)) then
+                        this%den_ez(k) = 1.0 / (kappae(kk) * dr)
+                        kk = kk - 1
+                    endif
+                end do
+
+                kk = npml - 1
+                do k = 1, nx-1
+                    if (k>=(nx + 1 - npml)) then
+                        this%den_hz(k) = 1.0 / (kappah(kk) * dr)
+                        kk = kk - 1
+                    endif
+                end do
+            end if
 
         end if
 
@@ -264,27 +294,31 @@ contains
 
         class(TMxll_1D), intent(inout) :: this
 
-        integer :: nz
+        integer :: nx
+        integer :: n_base
+        integer :: n_sec
         integer :: npml
-        integer :: i, kk
+        integer :: i, ii
+
+        nx    = this%nx
+        npml  = this%npml
+        n_sec = this%n_cpml_sections
+
+        if (n_sec==1) n_base = 0
+        if (n_sec==2) n_base = npml-1
 
 #ifdef USE_MPI
-        !This checks that only myrank==0 propagates the field when using MPI.
-        !TO-DO: consider a more elgant way to do this.
-        if (.not. allocated(this%Ex)) return
+        !MPI subroutines will handle the periodic boundaries.
+#else
+    if (this%boundaries == PERIODIC_BOUNDARIES) then
+        this%Ex(nx+1) = this%Ex(1)
+    end if
 #endif
-
-        nz   = this%nz
-        npml = this%npml 
-
-        if (this%boundaries == PERIODIC_BOUNDARIES) then
-            this%Ex(nz+1) = this%Ex(1)
-        end if
 
         !~~~~~~ Hy ~~~~~~~~!
         !$omp parallel default(shared) private(i)
         !$omp do schedule(static)
-        do i=1, nz-1
+        do i=1, nx
             this%Hy(i) = this%Hy(i) + this%dt_mu0 * (this%Ex(i)-this%Ex(i+1))*this%den_hz(i)
         enddo
         !$omp end do
@@ -302,12 +336,12 @@ contains
 
         if (this%cpml_pos(2)) then
             !  PML for the right side Hy
-            kk=2*(npml-1)
-            do i=nz+1-npml,nz-1
-                this%psiz_Hyz(kk) = this%bh(kk-(npml-1))*this%psiz_Hyz(kk)+&
-                                this%ch(kk-(npml-1))*(this%Ex(i)-this%Ex(i+1))/this%dr
-                this%Hy(i) = this%Hy(i)+this%dt_mu0*this%psiz_Hyz(kk)
-                kk=kk-1
+            ii=n_sec*(npml-1)
+            do i=nx+1-npml,nx-1
+               this%psiz_Hyz(ii) = this%bh(ii-n_base)*this%psiz_Hyz(ii)+&
+                                this%ch(ii-n_base)*(this%Ex(i)-this%Ex(i+1))/this%dr
+                this%Hy(i) = this%Hy(i)+this%dt_mu0*this%psiz_Hyz(ii)
+                ii=ii-1
             enddo
         end if
 
@@ -320,25 +354,36 @@ contains
         class(TMxll_1D), intent(inout) :: this
         integer     , intent(in)    :: t
 
-        integer  :: nz
+        integer  :: nx
         integer  :: npml
-        integer  :: i, kk
+        integer  :: i, ii
+        integer  :: n_base
+        integer  :: n_sec
         real(dp) :: rotH
         real(dp) :: Jx
         logical  :: no_medium
 
-#ifdef USE_MPI
-        !This checks that only myrank==0 propagates the field when using MPI.
-        !TO-DO: consider a more elgant way to do this.
-        if (.not. allocated(this%Ex)) return
-#endif
-
-        nz   = this%nz
+        
+        nx   = this%nx
         npml = this%npml
+        n_sec = this%n_cpml_sections
+        
+        if (n_sec==1) n_base = 0
+        if (n_sec==2) n_base = npml
+
+#ifdef USE_MPI
+        !MPI subroutines will handle the periodic boundaries        
+#else
+
+        if (this%boundaries == PERIODIC_BOUNDARIES) then
+            this%Hy(0)     = this%Hy(nx)
+        end if
+
+#endif
 
         !$omp parallel default(shared) private(i, rotH, Jx, no_medium)
         !$omp do schedule(static)
-        do i=2,nz-1
+        do i=1,nx
             rotH       = (this%Hy(i-1)-this%Hy(i))*this%den_ez(i)
 
             no_medium = .false.
@@ -369,12 +414,12 @@ contains
         end if
         !  PML for right side Ex
         if (this%cpml_pos(2)) then
-            kk=2*npml
-            do i=nz+1-npml,nz-1
+            ii=n_sec*npml
+            do i=nx+1-npml,nx-1
                 rotH              = (this%Hy(i-1)-this%Hy(i))/this%dr
-                this%psiz_Exz(kk) = this%be(kk-npml)*this%psiz_Exz(kk)+this%ce(kk-npml)*rotH
-                this%Ex(i)       = this%Ex(i)+this%dt_eps0*this%psiz_Exz(kk)
-                kk=kk-1
+                this%psiz_Exz(ii) = this%be(ii-n_base)*this%psiz_Exz(ii)+this%ce(ii-n_base)*rotH
+                this%Ex(i)       = this%Ex(i)+this%dt_eps0*this%psiz_Exz(ii)
+                ii=ii-1
             enddo
         end if
 

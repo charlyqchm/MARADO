@@ -22,6 +22,8 @@ module detector_mod
 
         character(len=2) :: f_ch
 
+        character(len=10) :: unit_ch
+
         contains
             procedure :: init_detector, kill_detector
 
@@ -61,13 +63,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     integer :: i_loc_min, j_loc_min, k_loc_min
     integer :: i_loc_max, j_loc_max, k_loc_max
 
-    !In 1D, the full grid always lives on rank 0 (no domain decomposition),
-    !so grid_Ndims(1) is already the global size, unlike in 2D/3D.
-    if (dimensions == 1) then
-        nx_tot = grid_Ndims(1)
-    else
-        nx_tot = grid_Ndims(1)*mpi_dims(1)
-    end if
+    nx_tot = grid_Ndims(1)*mpi_dims(1)
     ny_tot = grid_Ndims(2)*mpi_dims(2)
     nz_tot = grid_Ndims(3)*mpi_dims(3)
 
@@ -93,9 +89,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Ex", "ex", "EX")
             this%field = Ex_FIELD
             this%f_ch = "Ex"
+            this%unit_ch = "V/nm"
         case ("Ey", "ey", "EY")
             this%field = Ey_FIELD
             this%f_ch = "Ey"
+            this%unit_ch = "V/nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Ey field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -104,6 +102,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Ez", "ez", "EZ")
             this%field = Ez_FIELD
             this%f_ch = "Ez"
+            this%unit_ch = "V/nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Ez field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -112,6 +111,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Hx", "hx", "HX")
             this%field = Hx_FIELD
             this%f_ch = "Hx"
+            this%unit_ch = "elec/fs.nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Hx field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -120,9 +120,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Hy", "hy", "HY")
             this%field = Hy_FIELD
             this%f_ch = "Hy"
+            this%unit_ch = "elec/fs.nm"
         case ("Hz", "hz", "HZ")
             this%field = Hz_FIELD
             this%f_ch = "Hz"
+            this%unit_ch = "elec/fs.nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Hz field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -213,30 +215,47 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (1)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            !Some change of notations since in 1D the z-axis is the only axis,
-            !and just nx is declared.
-            this%k_min = int(x_min/dr) + int(nx_tot/2)
-            nd = 1
-            if (.not. allocated(this%indx_list)) allocate(this%indx_list(nd, dimensions))
-            this%indx_list(1,1) = this%k_min
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+
+            if (this%i_min >= i_loc_min .and. this%i_min <= i_loc_max) then
+                nd = 1
+                this%detect_rank = .true.
+            end if
+
+            if (.not. allocated(this%indx_list) .and. this%detect_rank) &
+            allocate(this%indx_list(nd, dimensions))
+            
+            if (this%detect_rank) then
+                ii = this%i_min - i_loc_min + 1
+                this%indx_list(1,1) = ii
+            end if
+
         case (LINE_Z_DETECTOR)
-            this%k_min = int(x_min/dr) + int(nx_tot/2)
-            this%k_max = int(x_max/dr) + int(nx_tot/2)
-            do ii = 1, nx_tot
-                if (ii >= this%k_min .and. ii <= this%k_max) then
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            
+            do i = 1, nx
+                ii = i_loc_min - 1 + i
+                if (ii >= this%i_min .and. ii <= this%i_max) then
+                    this%detect_rank = .true.
                     nd = nd + 1
                 end if
             end do
 
-            if (.not. allocated(this%indx_list)) allocate(this%indx_list(nd, dimensions))
+            if (.not. allocated(this%indx_list) .and. this%detect_rank) &
+            allocate(this%indx_list(nd, dimensions))
 
-            n = 1
-            do ii = 1, nx_tot
-                if (ii >= this%k_min .and. ii <= this%k_max) then
-                    this%indx_list(n, 1) = ii
-                    n = n + 1
-                end if
-            end do
+            if (this%detect_rank) then
+                n = 1
+                do i = 1, nx
+                    ii = i_loc_min - 1 + i
+                    if (ii >= this%i_min .and. ii <= this%i_max) then
+                        ii  = ii - i_loc_min + 1
+                        this%indx_list(n,1) = ii
+                        n = n + 1
+                    end if
+                end do
+            end if
 
         case default
             write (*, '("Error: invalid combination of detector type and dimensions")')
@@ -245,8 +264,8 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (2)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             ii = this%i_min
             jj = this%j_min
@@ -268,9 +287,9 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_X_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             jj = this%j_min
             if (jj >= j_loc_min .and. jj <= j_loc_max) then
@@ -301,9 +320,9 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Y_DETECTOR)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             ii = this%i_min
             if (ii >= i_loc_min .and. ii <= i_loc_max) then
@@ -334,10 +353,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_XY_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
 
             do j = 1, ny
             do i = 1, nx
@@ -379,9 +398,9 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
     case (3)
         select case (this%detector_type)
         case (POINT_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
 
             ii = this%i_min
             jj = this%j_min
@@ -406,10 +425,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_X_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
 
             jj = this%j_min
             kk = this%k_min
@@ -445,10 +464,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Y_DETECTOR)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             ii = this%i_min
             kk = this%k_min
@@ -483,10 +502,10 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (LINE_Z_DETECTOR)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             ii = this%i_min
             jj = this%j_min
@@ -521,11 +540,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_XY_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
 
             kk = this%k_min
             if (kk >= k_loc_min .and. kk <= k_loc_max) then
@@ -566,11 +585,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_YZ_DETECTOR)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
 
             ii = this%i_min
             if (ii >= i_loc_min .and. ii <= i_loc_max) then
@@ -611,11 +630,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (PLANE_ZX_DETECTOR)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
 
             jj = this%j_min
             if (jj >= j_loc_min .and. jj <= j_loc_max) then
@@ -656,12 +675,12 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
             end if
 
         case (VOLUME_DETECTOR)
-            this%i_min = int(x_min/dr) + int(nx_tot/2)
-            this%i_max = int(x_max/dr) + int(nx_tot/2)
-            this%j_min = int(y_min/dr) + int(ny_tot/2)
-            this%j_max = int(y_max/dr) + int(ny_tot/2)
-            this%k_min = int(z_min/dr) + int(nz_tot/2)
-            this%k_max = int(z_max/dr) + int(nz_tot/2)
+            this%i_min = nint(x_min/dr) + int(nx_tot/2)
+            this%i_max = nint(x_max/dr) + int(nx_tot/2)
+            this%j_min = nint(y_min/dr) + int(ny_tot/2)
+            this%j_max = nint(y_max/dr) + int(ny_tot/2)
+            this%k_min = nint(z_min/dr) + int(nz_tot/2)
+            this%k_max = nint(z_max/dr) + int(nz_tot/2)
 
             do k = 1, nz
             do j = 1, ny

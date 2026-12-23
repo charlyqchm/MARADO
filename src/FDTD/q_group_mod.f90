@@ -16,6 +16,7 @@ module q_group_mod
         integer :: group_type
         integer :: q_sys_type
         integer :: n_systems
+        integer :: freq_euler_steps
         integer :: n_sys_loc
         integer :: n_ker=2 !this value is harcoded for avoiding memeory issues.
         integer :: Nt_steps
@@ -55,7 +56,7 @@ module q_group_mod
 contains
     
     subroutine init_q_group(this, group_id, dimensions, mpi_dims, mpi_coords,  &
-                             mpi_cart_comm, myrank, dr, dt, Nt_steps, density, &
+                             mpi_cart_comm, myrank, dr, dt, Nt_steps, freq_euler_steps, density, &
                              grid_Ndims)
         class(TQ_group), intent(inout) :: this
         integer        , intent(in)    :: group_id
@@ -65,6 +66,7 @@ contains
         integer        , intent(in)    :: mpi_cart_comm
         integer        , intent(in)    :: myrank
         integer        , intent(in)    :: Nt_steps
+        integer        , intent(in)    :: freq_euler_steps
         integer        , intent(in)    :: grid_Ndims(3)
         real(dp)       , intent(in)    :: dr
         real(dp)       , intent(in)    :: dt
@@ -96,6 +98,7 @@ contains
 
         this%dt = dt
         this%Nt_steps = Nt_steps
+        this%freq_euler_steps = freq_euler_steps
         this%density = density
         this%group_id = group_id
 
@@ -379,12 +382,20 @@ contains
             rank_counter = 0
             n = 1 
             do i = 1, this%n_systems
-                global_i  = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)/2)
-                
+                global_i  = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
+
+                rank_coor(1) = int((global_i-1)/grid_Ndims(1))
+                rank_coor(2) = 0
+                rank_coor(3) = 0
+
+                call MPI_Cart_rank(mpi_cart_comm, rank_coor(:1), aux_rank, ierr)
+
                 this%map(i,1) = rank_counter
-                this%map(i,2) = 0
-                this%map(i,3) = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)/2)
-                
+                this%map(i,2) = aux_rank
+
+                this%map(i,3) = MOD(global_i, grid_Ndims(1))
+                if (MOD(global_i, grid_Ndims(1)) == 0) this%map(i,3) = grid_Ndims(1)
+
                 if (rank_counter < n_left) then
                     if (n >= n_base_loc + 1) then
                         rank_counter = rank_counter + 1
@@ -558,12 +569,20 @@ contains
             rank_counter = 0
             n = 1 
             do i = 1, this%n_systems
-                global_i = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)/2)
+                global_i = nint(grid_coord(i, 1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
 
                 do ii = -this%n_ker, this%n_ker
+
+                    rank_coor(1) = int((ii+global_i-1)/grid_Ndims(1))
+                    rank_coor(2) = 0
+                    rank_coor(3) = 0
+                    call MPI_Cart_rank(mpi_cart_comm, rank_coor(:1), aux_rank, ierr)
+
                     this%kernel_map(i,ii,0,0,1) = rank_counter
-                    this%kernel_map(i,ii,0,0,2) = 0
-                    this%kernel_map(i,ii,0,0,3) = ii + global_i
+                    this%kernel_map(i,ii,0,0,2) = aux_rank
+                    this%kernel_map(i,ii,0,0,3) = MOD(ii+global_i, grid_Ndims(1))
+                    if (this%kernel_map(i,ii,0,0,3) == 0) this%kernel_map(i,ii,0,0,3) = grid_Ndims(1)
+
                 end do
 
                 if (rank_counter < n_left) then
@@ -770,7 +789,7 @@ contains
             do i = 1, this%n_systems
                 if (myrank == this%map(i,1)) then
                     n_mol = n_mol + 1
-                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, myrank, print_on(i))
+                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, this%freq_euler_steps, myrank, print_on(i))
 
                 end if
             end do
@@ -778,7 +797,7 @@ contains
             do i = 1, this%n_systems
                 if (myrank == this%kernel_map(i,0,0,0,1)) then
                     n_mol = n_mol + 1
-                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, myrank, print_on(i))
+                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, this%freq_euler_steps, myrank, print_on(i))
                 end if
             end do
         else

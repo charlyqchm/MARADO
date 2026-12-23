@@ -1,0 +1,7 @@
+2   1
+molecular_orbital_basis   print_occ_on   set_initial_occ_off
+external_src_off
+1  1   0.0   0.0   0.0   0.0
+2  1   0.0   0.02   0.0   0.0
+1  2   0.0   0.02   0.0   0.0
+2  2   14.0   0.0   0.0   0.0

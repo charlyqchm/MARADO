@@ -1,0 +1,16 @@
+"ehrenfest"   "print_coordinates_on"   "print_charges_off"   "print_velocities_off"
+2
+
+  "N"   0.5538496127977284 0.0 0.0 0.0 0.0 0.0
+  "N"   -0.5538496127977284 0.0 0.0 0.0 0.0 0.0
+
+Hamiltonian {
+    DFTB {
+        SCC = Yes
+        SCCTolerance = 1e-10
+        MaxSCCIterations = 1000
+        MaxAngularMomentum {
+            N = "p"
+        }
+    }
+}

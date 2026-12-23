@@ -36,7 +36,7 @@ module q_sys_base_mod
 
     abstract interface
 
-        subroutine init_interface(this, id, id_file, dt, t_steps, rank, print_on)
+        subroutine init_interface(this, id, id_file, dt, t_steps, freq_euler_steps, rank, print_on)
             ! This subroutine alse read the needed variables from the molecule files.
             import :: TQ_sys_base, dp
             class(TQ_sys_base), intent(inout) :: this
@@ -44,6 +44,7 @@ module q_sys_base_mod
             integer           , intent(in)    :: id_file
             real(dp)          , intent(in)    :: dt
             integer           , intent(in)    :: t_steps
+            integer           , intent(in)    :: freq_euler_steps
             integer           , intent(in)    :: rank
             logical           , intent(in)    :: print_on
         end subroutine init_interface

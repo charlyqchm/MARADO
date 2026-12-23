@@ -1,0 +1,12 @@
+&MARADO
+mxll_dimensions = 3
+mxll_boundaries = "cpml", "cpml", "cpml"
+mxll_n_media = 1
+mxll_n_detectors = 2
+mxll_box_size = 120.0, 120.0, 120.0
+mxll_total_time = 3.0
+mxll_dr = 2.0
+mxll_dt = 0.00025
+mxll_dt_det_print = 0.01
+mpi_procs_per_axis = 2, 2, 2
+/

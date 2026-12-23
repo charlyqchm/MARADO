@@ -372,7 +372,7 @@ subroutine init_point_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coords, m
 
         this%dim          = dim
         this%polarization = polarization
-        this%j_amp        = j_amp
+        this%j_amp        = j_amp/au_to_E
         this%w0           = freq*ev_to_au
         this%t0           = t0*fs_to_au
         this%tau          = tau*fs_to_au
@@ -532,6 +532,7 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
     integer            :: aux_grid_Ndim(3)
     integer            :: aux_vec_mpi_coords(3)
     integer            :: aux_boundaries(3)
+    integer            :: aux_mpi_dims(3)
     real(dp)           :: E_amp
     real(dp)           :: dr_1D
     real(dp)           :: phi
@@ -572,7 +573,7 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
     end select
 
     this%dim   = dim
-    this%E_amp = E_amp
+    this%E_amp = E_amp/au_to_E
 
     this%phi    = phi/180.0d0*pi0
     this%theta  = theta/180.0d0*pi0
@@ -625,12 +626,12 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
         end if
     end if
 
-    i_min  = FLOOR(x_min/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-    i_max  = FLOOR(x_max/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-    j_min  = FLOOR(y_min/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
-    j_max  = FLOOR(y_max/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
-    k_min  = FLOOR(z_min/dr) + int(grid_Ndims(3)*mpi_dims(3)/2)
-    k_max  = FLOOR(z_max/dr) + int(grid_Ndims(3)*mpi_dims(3)/2)
+    i_min  = NINT(x_min/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+    i_max  = NINT(x_max/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+    j_min  = NINT(y_min/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
+    j_max  = NINT(y_max/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
+    k_min  = NINT(z_min/dr) + INT(grid_Ndims(3)*mpi_dims(3)/2)
+    k_max  = NINT(z_max/dr) + INT(grid_Ndims(3)*mpi_dims(3)/2)
 
     if (.not. this%limited_axis(1)) then
         i_min = 1
@@ -804,13 +805,14 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
     !TO-DO: the next vector is used to force the 1D case to run in in every rank, but it should
     !be changed in the future to be more general.
     aux_vec_mpi_coords = (/0, 0, 0/)
+    aux_mpi_dims       = (/1, 1, 1/)
 
 
     aux_boundaries = (/CPML_BOUNDARIES, CLOSE_BOUNDARIES, CLOSE_BOUNDARIES/)
     
     call this%mxll_inc%init(grid_Ndims = aux_grid_Ndim, npml=20, boundaries=aux_boundaries, &
                             dt = dt, dr = dr_1D, mode = AUX_GRID_MODE, n_media = 0, &
-                            mpi_coords = aux_vec_mpi_coords, mpi_dims = mpi_dims)
+                            mpi_coords = aux_vec_mpi_coords, mpi_dims = aux_mpi_dims)
 
 end subroutine init_plane_wave_src
 
@@ -841,17 +843,17 @@ subroutine propagate_plane_wave_src(this, time)
 
         call this%mxll_inc%td_propagate_H_field()
 
-        this%mxll_inc%Ex(1) = this%E_amp * envelope * cos_t
-
         call this%mxll_inc%td_propagate_E_field(0)
+
+        this%mxll_inc%Ex(1) = this%E_amp * envelope * cos_t
 
     else
 
         call this%mxll_inc%td_propagate_H_field()
         
-        this%mxll_inc%Ex(1) = 0.0d0
-        
         call this%mxll_inc%td_propagate_E_field(0)
+        
+        this%mxll_inc%Ex(1) = 0.0d0
 
     end if
 
@@ -898,7 +900,7 @@ subroutine init_gaussbeam_src(this, input_ch, dim, mode_2D, dt, dr, grid_Ndims, 
                       d_src, lenght, height
 
     this%dim   = dim
-    this%E_amp = E_amp
+    this%E_amp = E_amp/au_to_E
     this%dr    = dr
 
     this%n_ker = 2
@@ -1268,22 +1270,22 @@ subroutine determine_indx_and_ranks(this, dr, grid_Ndims, mpi_coords, mpi_dims)
     select case (this%dim)
     case (1)
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,1,1) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)/2)
+            this%ind_i(i,1,1) = i+NINT(this%r0(1)/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
         end do
     case (2)
         do j = this%n_ker_y_min, this%n_ker_max
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,j,1) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-            this%ind_j(i,j,1) = j+int(this%r0(2)/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
+            this%ind_i(i,j,1) = i+NINT(this%r0(1)/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+            this%ind_j(i,j,1) = j+NINT(this%r0(2)/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
         end do
         end do
     case (3)
         do k = this%n_ker_z_min, this%n_ker_max
         do j = this%n_ker_y_min, this%n_ker_max
         do i = this%n_ker_x_min, this%n_ker_max
-            this%ind_i(i,j,k) = i+int(this%r0(1)/dr) + int(grid_Ndims(1)*mpi_dims(1)/2)
-            this%ind_j(i,j,k) = j+int(this%r0(2)/dr) + int(grid_Ndims(2)*mpi_dims(2)/2)
-            this%ind_k(i,j,k) = k+int(this%r0(3)/dr) + int(grid_Ndims(3)*mpi_dims(3)/2)
+            this%ind_i(i,j,k) = i+NINT(this%r0(1)/dr) + INT(grid_Ndims(1)*mpi_dims(1)/2)
+            this%ind_j(i,j,k) = j+NINT(this%r0(2)/dr) + INT(grid_Ndims(2)*mpi_dims(2)/2)
+            this%ind_k(i,j,k) = k+NINT(this%r0(3)/dr) + INT(grid_Ndims(3)*mpi_dims(3)/2)
         end do
         end do
         end do
@@ -1293,6 +1295,18 @@ subroutine determine_indx_and_ranks(this, dr, grid_Ndims, mpi_coords, mpi_dims)
 
     select case (this%dim)
     case (1)
+
+        do i = this%n_ker_x_min, this%n_ker_max
+            rank_x = int((this%ind_i(i,1,1)-1)/grid_Ndims(1))
+
+            if (rank_x == mpi_coords(1)) then
+                this%in_this_rank(i,1,1) = .true.
+                this%ind_i(i,1,1) = this%ind_i(i,1,1) - rank_x*grid_Ndims(1)
+            else
+                this%in_this_rank(i,1,1) = .false.
+            end if
+        end do
+
     case (2)
         do j = this%n_ker_y_min, this%n_ker_max
         do i = this%n_ker_x_min, this%n_ker_max
