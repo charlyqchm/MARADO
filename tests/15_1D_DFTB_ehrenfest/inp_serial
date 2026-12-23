@@ -1,0 +1,14 @@
+&MARADO
+mxll_dimensions = 1
+mxll_boundaries = "cpml"
+mxll_n_q_groups = 1
+mxll_n_detectors = 2
+mxll_box_size = 120.0
+mxll_total_time = 3.0
+mxll_dr = 2.0
+mxll_dt = 0.00025
+mxll_dt_q = 0.0005
+mxll_dt_det_print = 0.01
+mxll_dt_q_print = 0.02
+mxll_density_factor = 0.001
+/

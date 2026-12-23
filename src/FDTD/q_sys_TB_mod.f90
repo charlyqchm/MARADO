@@ -9,6 +9,7 @@ module q_sys_TB_mod
 
         integer   :: n_basis
         integer   :: n_particles
+        integer   :: freq_euler_steps !Not used yet
         logical   :: basis_mo
         logical   :: print_occ
         logical   :: initial_occ
@@ -45,12 +46,13 @@ contains
 
 !###################################################################################################
 
-subroutine init_TB(this, id, id_file, dt, t_steps, rank, print_on)
+subroutine init_TB(this, id, id_file, dt, t_steps, freq_euler_steps, rank, print_on)
 
     class(TQ_sys_TB), intent(inout) :: this
     integer         , intent(in)    :: id
     integer         , intent(in)    :: id_file
     integer         , intent(in)    :: t_steps
+    integer         , intent(in)    :: freq_euler_steps
     integer         , intent(in)    :: rank
     real(dp)        , intent(in)    :: dt
     logical         , intent(in)    :: print_on
@@ -73,11 +75,13 @@ subroutine init_TB(this, id, id_file, dt, t_steps, rank, print_on)
     integer            :: i, j
     real(dp)           :: H_ij, mux_ij, muy_ij, muz_ij
     real(dp)           :: Re_rho_ij, Im_rho_ij
+    real(dp)           :: Ex_ext, Ey_ext, Ez_ext
 
     this%id       = id
     this%id_file  = id_file
     this%dt       = dt
     this%t_steps  = t_steps
+    this%freq_euler_steps = freq_euler_steps
     this%rank     = rank
     this%print_on = print_on
 
@@ -227,16 +231,16 @@ subroutine init_TB(this, id, id_file, dt, t_steps, rank, print_on)
         if (this%basis_mo) then
             
             this%H0_mo(i,j)   = H_ij*ev_to_au
-            this%mu_x_mo(i,j) = mux_ij
-            this%mu_y_mo(i,j) = muy_ij
-            this%mu_z_mo(i,j) = muz_ij
+            this%mu_x_mo(i,j) = mux_ij/au_to_elec_nm
+            this%mu_y_mo(i,j) = muy_ij/au_to_elec_nm
+            this%mu_z_mo(i,j) = muz_ij/au_to_elec_nm
 
         else
 
             this%H0_at(i,j)   = H_ij*ev_to_au
-            this%mu_x_at(i,j) = mux_ij
-            this%mu_y_at(i,j) = muy_ij
-            this%mu_z_at(i,j) = muz_ij
+            this%mu_x_at(i,j) = mux_ij/au_to_elec_nm
+            this%mu_y_at(i,j) = muy_ij/au_to_elec_nm
+            this%mu_z_at(i,j) = muz_ij/au_to_elec_nm
 
         end if
 
@@ -270,8 +274,10 @@ subroutine init_TB(this, id, id_file, dt, t_steps, rank, print_on)
         end if
 
         do i = 1, this%n_steps_src
-            read(unit=funit, fmt=*, iostat=ierr) this%E_ext_field(1, i), this%E_ext_field(2, i), &
-                                                 this%E_ext_field(3, i)
+            read(unit=funit, fmt=*, iostat=ierr) Ex_ext, Ey_ext, Ez_ext
+            this%E_ext_field(1, i) = Ex_ext/au_to_E
+            this%E_ext_field(2, i) = Ey_ext/au_to_E
+            this%E_ext_field(3, i) = Ez_ext/au_to_E
             if (ierr /= 0) then
                 write(*,*) "Error reading external source file: "//trim(external_src_file)
                 stop
@@ -510,13 +516,13 @@ subroutine write_output_TB(this, time, i_group, print_q_step)
 
         if (print_q_step == 0) then
             open(newunit=funit, file=full_dirname, status='replace', action="write", iostat=ierr)
-            write(funit, *) "# Time (a.u.) ", "Occupations from 1 to N"
+            write(funit, *) "# Time (fs) ", "Occupations from 1 to N"
         else 
             open(newunit=funit, file=full_dirname, status='old', position='append', action="write", iostat=ierr)
         end if
 
 
-        write(funit, *) time, (REAL(this%rho(i,i)), i = 1, this%n_basis)
+        write(funit, *) time*au_to_fs, (REAL(this%rho(i,i)), i = 1, this%n_basis)
 
         close(funit)
 

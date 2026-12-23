@@ -372,7 +372,7 @@ subroutine init_point_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coords, m
 
         this%dim          = dim
         this%polarization = polarization
-        this%j_amp        = j_amp
+        this%j_amp        = j_amp/au_to_E
         this%w0           = freq*ev_to_au
         this%t0           = t0*fs_to_au
         this%tau          = tau*fs_to_au
@@ -573,7 +573,7 @@ subroutine init_plane_wave_src(this, input_ch, dim, dt, dr, grid_Ndims, mpi_coor
     end select
 
     this%dim   = dim
-    this%E_amp = E_amp
+    this%E_amp = E_amp/au_to_E
 
     this%phi    = phi/180.0d0*pi0
     this%theta  = theta/180.0d0*pi0
@@ -900,7 +900,7 @@ subroutine init_gaussbeam_src(this, input_ch, dim, mode_2D, dt, dr, grid_Ndims, 
                       d_src, lenght, height
 
     this%dim   = dim
-    this%E_amp = E_amp
+    this%E_amp = E_amp/au_to_E
     this%dr    = dr
 
     this%n_ker = 2

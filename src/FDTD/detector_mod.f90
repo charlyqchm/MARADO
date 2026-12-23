@@ -22,6 +22,8 @@ module detector_mod
 
         character(len=2) :: f_ch
 
+        character(len=10) :: unit_ch
+
         contains
             procedure :: init_detector, kill_detector
 
@@ -87,9 +89,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Ex", "ex", "EX")
             this%field = Ex_FIELD
             this%f_ch = "Ex"
+            this%unit_ch = "V/nm"
         case ("Ey", "ey", "EY")
             this%field = Ey_FIELD
             this%f_ch = "Ey"
+            this%unit_ch = "V/nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Ey field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -98,6 +102,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Ez", "ez", "EZ")
             this%field = Ez_FIELD
             this%f_ch = "Ez"
+            this%unit_ch = "V/nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Ez field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -106,6 +111,7 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Hx", "hx", "HX")
             this%field = Hx_FIELD
             this%f_ch = "Hx"
+            this%unit_ch = "elec/fs.nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Hx field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')
@@ -114,9 +120,11 @@ subroutine init_detector(this, field_ch, detector_ch, dimensions, &
         case ("Hy", "hy", "HY")
             this%field = Hy_FIELD
             this%f_ch = "Hy"
+            this%unit_ch = "elec/fs.nm"
         case ("Hz", "hz", "HZ")
             this%field = Hz_FIELD
             this%f_ch = "Hz"
+            this%unit_ch = "elec/fs.nm"
             if (this%dimensions == 1) then
                 write (*, '("Error: Hz field cannot be detected in 1D")')
                 write (*, '("Use Ex or Hy fields instead")')

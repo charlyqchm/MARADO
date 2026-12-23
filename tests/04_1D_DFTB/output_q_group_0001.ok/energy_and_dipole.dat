@@ -1,0 +1,450 @@
+# Time =     1.98750000E-02 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140013        1.8446896971861655E-016  -0.0000000000000000       -0.0000000000000000     
+# Time =     3.98750000E-02 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        1.9676690103319100E-016  -0.0000000000000000       -0.0000000000000000     
+# Time =     5.98750000E-02 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140016       -3.6893793943723304E-017  -0.0000000000000000       -0.0000000000000000     
+# Time =     7.98750000E-02 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140016        7.3787587887446608E-017  -0.0000000000000000       -0.0000000000000000     
+# Time =     9.98750000E-02 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140013        6.1489656572872179E-017  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140013       -1.5968863811974908E-014  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140013       -6.8327921280341296E-013  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140010       -5.8779008042170264E-012  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007       -9.0086958603500714E-012  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007       -6.2672102668768520E-013  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        1.1770319316350909E-011  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        5.9286506773728792E-011  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        1.4150030515377633E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140010        2.7144999968310228E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        4.4710498053890687E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     3.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        6.1935011397911916E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     3.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140010        7.2764466410903123E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     3.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        6.2859669487385272E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     3.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007        1.5533022666600125E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     3.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007       -8.6126905430273988E-010  -0.0000000000000000       -0.0000000000000000     
+# Time =     4.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140010       -2.5581569986274725E-009  -0.0000000000000000       -0.0000000000000000     
+# Time =     4.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007       -4.8700309822802063E-009  -0.0000000000000000       -0.0000000000000000     
+# Time =     4.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140007       -7.4682859024719643E-009  -0.0000000000000000       -0.0000000000000000     
+# Time =     4.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140005       -9.6170630177673246E-009  -0.0000000000000000       -0.0000000000000000     
+# Time =     4.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139999       -1.0122651321036840E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     5.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139996       -7.4736709821256467E-009  -0.0000000000000000       -0.0000000000000000     
+# Time =     5.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139988       -8.0738384815409750E-011  -0.0000000000000000       -0.0000000000000000     
+# Time =     5.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139996        1.3140890015836700E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     5.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140022        3.2080869038845794E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     5.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303140044        5.4675812052083387E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     6.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139999        7.6275101288923079E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     6.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139791        8.9633398199005131E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     6.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139391        8.5603160676425437E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     6.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303138939        5.4918273798499369E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     6.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303138748       -9.0044692212303595E-009  -0.0000000000000000       -0.0000000000000000     
+# Time =     7.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139075       -1.0675493973433629E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     7.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139655       -2.2966694213914625E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     7.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303139308       -3.5789222725744620E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     7.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303136250       -4.6083941279577059E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     7.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303129352       -5.0086960078549800E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     8.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303119828       -4.4062341925999210E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     8.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303111660       -2.5302200488992769E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     8.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303109232        6.7684143225836178E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     8.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303112515        4.9669788836529059E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     8.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303113288        9.7450473017399153E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     9.19875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303097074        1.4102959522195802E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     9.39875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767303052486        1.6946210872875948E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     9.59875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302982875        1.7203604786186943E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     9.79875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302910090        1.4088394621582422E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     9.99875000E-01 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302862688        7.3576373482467272E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.01987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302852792       -2.4986407966267190E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.03987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302858365       -1.4199562616014993E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.05987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302829159       -2.5790695915913564E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.07987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302719073       -3.4942501658894787E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.09987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302524527       -3.9390407493212078E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.11987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302297514       -3.7438690649544836E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.13987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302116437       -2.8417701642390372E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.15987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302030756       -1.2982437217679747E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.17987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302020383        6.8374493408492761E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.19987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767302004412        2.7880968626688069E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.21987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767301897427        4.6369990694202255E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.23987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767301672725        5.8611217029326170E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.25987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767301384171        6.1750023053779897E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.27987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767301128941        5.4417115313822409E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.29987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300979435        3.7123275727544498E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.31987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300935665        1.2298760075978085E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.33987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300931993       -1.6051501942542798E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.35987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300889193       -4.3027238329693686E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.37987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300770083       -6.3725566993146722E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.39987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300598785       -7.4173589275020823E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.41987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300434963       -7.2118062705019562E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.43987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300328148       -5.7510680631023925E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.45987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300287224       -3.2585864535770191E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.47987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300283171       -1.5088887651231204E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.49987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300276230        3.0347624371037515E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.51987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300243659        5.7364570879572996E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.53987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300189294        7.4696958961579464E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.55987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300133241        7.9164719820761658E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.57987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300093922        6.9845979071545972E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.59987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300076537        4.8264798924353095E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.61987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300073609        1.8136500644643918E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.63987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300073461       -1.5283560034581301E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.65987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300068610       -4.6128989975169366E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.67987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300058554       -6.8964043071454375E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.69987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300047288       -7.9749436297349369E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.71987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300038881       -7.6561228381832669E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.73987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300034785       -5.9935306173448880E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.75987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300033836       -3.2775447801174172E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.77987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300033918        1.5604960159849577E-008  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.79987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300033566        3.3076726255309713E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.81987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300032474        6.0202143958693474E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.83987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300031113        7.6763578575103914E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.85987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300030030        7.9847954993012804E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.87987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029447        6.8910118088200306E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.89987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029271        4.5869049733243732E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.91987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029263        1.4771038720881883E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.93987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029257       -1.8921851813897724E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.95987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029206       -4.9290975147882082E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.97987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029129       -7.1001432527159950E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     1.99987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029064       -8.0239361169766270E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.01987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029013       -7.5381564979868503E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.03987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028973       -5.7281329482593021E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.05987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028950       -2.9117950676474104E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.07987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028947        4.1615352119302800E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.09987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028953        3.6711170445050949E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.11987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028979        6.2813483948763000E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.13987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028998        7.7883258163138758E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.15987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029015        7.9273435886484203E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.17987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028998        6.6739832197069779E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.19987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028970        4.2483904929276151E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.21987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028950        1.0766737916188585E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.23987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028953       -2.2840588153392372E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.25987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028976       -5.2434532495500767E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.27987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029004       -7.2816612839967599E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.29987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029027       -8.0406765983786449E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.31987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029018       -7.3871463167706999E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.33987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028996       -5.4358920684967928E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.35987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028961       -2.5296568259043255E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.37987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028959        8.2106087044552716E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.39987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028973        4.0276559961911207E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.41987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029007        6.5268959813342831E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.43987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029030        7.8797450881114655E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.45987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029035        7.8485684357743199E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.47987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029018        6.4388612777059134E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.49987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028990        3.8982220075161998E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.51987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028973        6.7296143372956517E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.53987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028979       -2.6703904339441650E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.55987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029004       -5.5445482158387067E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.57987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029035       -7.4446261281277179E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.59987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029052       -8.0368875123808790E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.61987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029041       -7.2172700414083618E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.63987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029015       -5.1297616940013143E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.65987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028993       -2.1410584092431378E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.67987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300028987        1.2238757443508296E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.69987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029004        4.3739302713014598E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.71987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029035        6.7557938197219756E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.73987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029058        7.9510706128526934E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.75987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029061        7.7497863068313086E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.77987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029041        6.1873234899285421E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.79987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029013        3.5381165976043280E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.81987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029001        2.6753940136782127E-007  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.83987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029013       -3.0499067593996338E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.85987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029038       -5.8315021057173009E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.87987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029064       -7.5886062583360604E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.89987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029072       -8.0125997376991939E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.91987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029061       -7.0289922601421951E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.93987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029035       -4.8105538836673119E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.95987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029013       -1.7469975446562525E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.97987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029010        1.6235658106138815E-006  -0.0000000000000000       -0.0000000000000000     
+# Time =     2.99987500E+00 (fs)
+# N_mol        Energy (eV)                   Dipole_x (e.nm)             Dipole_y (e.nm)             Dipole_z (e.nm)
+           1  -129.64767300029033        4.7090489175970401E-006  -0.0000000000000000       -0.0000000000000000     

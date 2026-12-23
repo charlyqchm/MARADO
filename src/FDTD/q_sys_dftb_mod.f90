@@ -19,8 +19,7 @@ module q_sys_dftb_mod
         logical              :: init_velocities
         integer              :: dyn_type
         integer              :: n_atoms
-        integer              :: n_at_typ
-        integer              :: euler_steps
+        integer              :: freq_euler_steps
         integer              :: std_unit=100
         real(dp)             :: Kinetic_Energy 
         type(TDftbPlus)      :: dftbp
@@ -41,7 +40,6 @@ module q_sys_dftb_mod
         type(fnode), pointer :: pGeo 
         type(fnode), pointer :: pHam
         type(fnode), pointer :: pDftb
-        type(fnode), pointer :: pMaxAng
         type(fnode), pointer :: pSlakos
         type(fnode), pointer :: pType2Files
         type(fnode), pointer :: pElecDyn
@@ -76,12 +74,13 @@ contains
 
 !###################################################################################################
 
-subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
+subroutine init_dftb(this, id, id_file, dt, t_steps, freq_euler_steps, rank, print_on)
 
     class(TQ_sys_dftb), intent(inout) :: this
     integer           , intent(in)    :: id
     integer           , intent(in)    :: id_file
     integer           , intent(in)    :: t_steps
+    integer           , intent(in)    :: freq_euler_steps
     integer           , intent(in)    :: rank
     real(dp)          , intent(in)    :: dt
     logical           , intent(in)    :: print_on
@@ -97,24 +96,19 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     character(len=100) :: external_src_file
     integer            :: n_atoms
     integer            :: n_at_typ
-    integer            :: euler_steps
-    integer            :: i, ii, j
+    integer            :: i
     integer            :: ierr
     integer            :: funit
     integer            :: ic
     character(len=200) :: iomsg
-    logical            :: atom_type_exists
     logical            :: periodic = .false. !This could be read from the file in the future
     logical            :: ion_dyn
-    logical            :: scc = .true. !This could be read from the file in the future
-    real(dp)           :: scc_tol
     integer            :: n_hsd
     integer            :: i_hsd
+    real(dp)           :: Ex_ext, Ey_ext, Ez_ext
 
     type(hsd_node)    , allocatable :: hsd_nodes(:)
     character(len = 2), allocatable :: atom_type_list(:)
-    character(len = 2), allocatable :: max_ang_orb(:)
-    real(dp)          , allocatable :: atomNetCarges(:,:)
     real(dp)          , allocatable :: coor_aux(:,:)
     integer           , allocatable :: atom_type(:)
 
@@ -140,16 +134,21 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
         stop
     end if
 
-    read (unit=funit, fmt=*, iostat=ierr) n_atoms, n_at_typ
-    read (unit=funit, fmt=*, iostat=ierr) dyn_type_str, print_coord_ch, print_charges_ch, print_velocities_ch, euler_steps
+    read (unit=funit, fmt=*, iostat=ierr) dyn_type_str, print_coord_ch, print_charges_ch, print_velocities_ch
     
     this%print_coordinates = .false.
     this%print_charges = .false.
     this%print_velocities = .false.
 
+    n_atoms = 0
+    read (unit=funit, fmt=*, iostat=ierr) n_atoms
+    if (ierr /= 0 .or. n_atoms <= 0) then
+        write(*,*) "Error: Could not read a positive number of atoms from file ", trim(input_name)
+        stop
+    end if
+
     this%n_atoms = n_atoms
-    this%n_at_typ = n_at_typ
-    this%euler_steps = euler_steps
+    this%freq_euler_steps = freq_euler_steps
 
     select case (trim(dyn_type_str))
     case ('electrons')
@@ -171,8 +170,8 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     if (this%print_on) then
         
         if (ierr /= 0) then
-            write(*,*) "Error: Could not read dynamics type, euler steps and"
-            write(*,*) "print coordinates flag from file ", trim(input_name)
+            write(*,*) "Error: Could not read dynamics type, print_coordinates,"
+            write(*,*) "print_charges or print_velocities flag from file ", trim(input_name)
             stop
         end if
 
@@ -230,9 +229,6 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     this%dPt_dt     = M_ZERO
     this%dPt_dt_old = M_ZERO    
 
-    if (.not. allocated(atom_type_list))  allocate(atom_type_list(n_at_typ))
-    if (.not. allocated(max_ang_orb))     allocate(max_ang_orb(n_at_typ))
-    if (.not. allocated(atom_type))       allocate(atom_type(n_atoms))
     if (.not. allocated(coor_aux))        allocate(coor_aux(3, n_atoms))
 
     if (this%dyn_type == DFTB_BO_DYN .or. this%dyn_type == DFTB_EHREN_DYN) then
@@ -259,25 +255,8 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
 
     end if 
 
-    read (unit=funit, fmt=*, iostat=ierr) (atom_type_list(i), i=1,n_at_typ)
-    if (ierr /= 0) then
-        write(*,*) "Error: Could not read atom type list from file ", trim(input_name)
-        stop
-    end if
 
-    read (unit=funit, fmt=*, iostat=ierr) (max_ang_orb(i), i=1,n_at_typ)
-    if (ierr /= 0) then
-        write(*,*) "Error: Could not read max angular momenta from file ", trim(input_name)
-        stop
-    end if
-
-    read (unit=funit, fmt=*, iostat=ierr) scc_tol
-    if (ierr /= 0) then
-        write(*,*) "Error: Could not read SCC tolerance from file ", trim(input_name)
-        stop
-    end if
-
-    read (unit=funit, fmt=*, iostat=ierr) 
+    read (unit=funit, fmt=*)
 
     do i=1, n_atoms
 
@@ -314,23 +293,25 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
 
         end if
 
-        atom_type_exists = .false.
-        do ii=1, n_at_typ
-            if (this%atom_names(i) == atom_type_list(ii)) then
-                atom_type(i) = ii
-                atom_type_exists = .true.
-            end if
-        end do
-        if (.not. atom_type_exists) then
-            write(*,*) "ERROR.", this%atom_names(i), "is not an atom type."
-            stop
+    end do
+
+    allocate(atom_type_list(n_atoms))
+    n_at_typ = 0
+    do i = 1, n_atoms
+        if (.not. any(this%atom_names(i) == atom_type_list(:n_at_typ))) then
+            n_at_typ = n_at_typ + 1
+            atom_type_list(n_at_typ) = this%atom_names(i)
         end if
+    end do
+
+    allocate(atom_type(n_atoms))
+    do i = 1, n_atoms
+        atom_type(i) = findloc(atom_type_list(:n_at_typ), this%atom_names(i), dim=1)
     end do
 
     !This file should save data printed by DFTB+. The program will overwrite it
     !in different stages to not accumulate too much data.
 
-    
     open(newunit=this%std_unit, file=trim(this%temp_file), status='replace', action="write")
 
     call TDftbPlus_init(this%dftbp, outputUnit=this%std_unit)
@@ -341,7 +322,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
 
     call setChild(this%pRoot, "Geometry", this%pGeo)
     call setChildValue(this%pGeo, "Periodic", periodic)
-    call setChildValue(this%pGeo, "TypeNames", atom_type_list)
+    call setChildValue(this%pGeo, "TypeNames", atom_type_list(:n_at_typ))
 
     coor_aux = M_ZERO
     call setChildValue(this%pGeo, "TypesAndCoordinates", reshape(atom_type, &
@@ -349,15 +330,6 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
 
     call setChild(this%pRoot, "Hamiltonian", this%pHam)
     call setChild(this%pHam, "Dftb", this%pDftb)
-    call setChildValue(this%pDftb, "Scc", scc)
-    call setChildValue(this%pDftb, "SccTolerance", scc_tol)
-    call setChildValue(this%pDftb, "MaxSccIterations", 1000)
-
-    call setChild(this%pDftb, "MaxAngularMomentum", this%pMaxAng)
-    do j=1, n_at_typ
-        call setChildValue(this%pMaxAng, atom_type_list(j), max_ang_orb(j))
-    end do
-
     !Extra DFTB+ options (HubbardDerivs, Dispersion, ThirdOrderFull, ...) are read from the
     !DFTB+-like block "Hamiltonian = DFTB { ... }" of the molecule file.
     call hsd_read_file(input_name, hsd_nodes, n_hsd)
@@ -389,7 +361,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
      
         call setChildValue(this%pElecDyn, "IonDynamics", ion_dyn)
         call setChildValue(this%pElecDyn, "InitialTemperature", 0.0_dp)
-        call setChildValue(this%pElecDyn, "EulerFrequency", this%euler_steps)
+        call setChildValue(this%pElecDyn, "EulerFrequency", this%freq_euler_steps)
         call setChildValue(this%pElecDyn, "VerboseDynamics", .false.)
 
         if (this%init_velocities) then
@@ -449,8 +421,10 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
         end if
 
         do i = 1, this%n_steps_src
-            read(unit=funit, fmt=*, iostat=ierr) this%E_ext_field(1, i), this%E_ext_field(2, i), &
-                                                 this%E_ext_field(3, i)
+            read(unit=funit, fmt=*, iostat=ierr) Ex_ext, Ey_ext, Ez_ext
+            this%E_ext_field(1, i) = Ex_ext / au_to_E
+            this%E_ext_field(2, i) = Ey_ext / au_to_E
+            this%E_ext_field(3, i) = Ez_ext / au_to_E
             if (ierr /= 0) then
                 write(*,*) "Error reading external source file: "//trim(external_src_file)
                 stop
@@ -462,9 +436,7 @@ subroutine init_dftb(this, id, id_file, dt, t_steps, rank, print_on)
     end if
 
     if (allocated(atom_type_list)) deallocate(atom_type_list)
-    if (allocated(max_ang_orb))    deallocate(max_ang_orb)
     if (allocated(atom_type))      deallocate(atom_type)
-    if (allocated(atomNetCarges))  deallocate(atomNetCarges)
 
 end subroutine init_dftb
 
@@ -582,11 +554,11 @@ subroutine td_propagate_dftb(this, tq_step, E_field_in)
 
         do i = 1, this%n_atoms
 
-            if (MOD(tq_step-1, this%euler_steps) == 0 .and. tq_step /= 1) then
+            if (MOD(tq_step-1, this%freq_euler_steps) == 0 .and. tq_step /= 1) then
                 this%vel(:, i) = this%vel_old(:, i)
             end if
 
-            if ((this%init_velocities .and. tq_step == 1) .or. (MOD(tq_step-1, this%euler_steps) == 0) ) then
+            if ((this%init_velocities .and. tq_step == 1) .or. (MOD(tq_step-1, this%freq_euler_steps) == 0) ) then
                 this%vel_new(:, i) = this%vel(:, i) - 0.5*(this%forces(:, i) / this%at_masses(i)) * this%dt
                 this%vel_old(:, i) = this%vel(:, i) + 0.5*(this%forces(:, i) / this%at_masses(i)) * this%dt
             else
@@ -596,7 +568,7 @@ subroutine td_propagate_dftb(this, tq_step, E_field_in)
             this%coor_new(:, i) = this%coor(:, i) + this%vel_new(:, i) * this%dt
             this%vel(:, i) = (this%vel_new(:, i) + this%vel_old(:, i)) / (2.0d0)
 
-            if (MOD(tq_step, this%euler_steps) == 0) then
+            if (MOD(tq_step, this%freq_euler_steps) == 0) then
                 this%coor_new(:, i) = this%coor(:, i) + this%vel(:, i) * this%dt
                 this%vel_new(:, i) = this%vel(:, i) - this%forces(:, i) / this%at_masses(i) * this%dt
             end if
@@ -673,30 +645,30 @@ subroutine write_output_dftb(this, time, i_group, print_q_step)
         end if
 
         write(funit, *) this%n_atoms
-        write(funit, '("# Time = ", ES18.8, " (a.u.)")') time   
+        write(funit, '("# Time = ", ES18.8, " (fs)")') time*au_to_fs
 
         if (this%print_velocities) then
         
             if (this%print_charges) then
                 do i = 1, this%n_atoms
                     write(funit, *) this%atom_names(i), &
-                                    this%coor_old(1,i)/AA_to_au, &
-                                    this%coor_old(2,i)/AA_to_au, &
-                                    this%coor_old(3,i)/AA_to_au, &
-                                    this%vel(1,i)/AA_to_au*ps_to_au, &
-                                    this%vel(2,i)/AA_to_au*ps_to_au, &
-                                    this%vel(3,i)/AA_to_au*ps_to_au, &
+                                    this%coor_old(1,i)*au_to_AA, &
+                                    this%coor_old(2,i)*au_to_AA, &
+                                    this%coor_old(3,i)*au_to_AA, &
+                                    this%vel(1,i)*au_to_AA*ps_to_au, &
+                                    this%vel(2,i)*au_to_AA*ps_to_au, &
+                                    this%vel(3,i)*au_to_AA*ps_to_au, &
                                     this%at_charges(i)
                 end do
             else
                 do i = 1, this%n_atoms
                     write(funit, *) this%atom_names(i), &
-                                    this%coor_old(1,i)/AA_to_au, &
-                                    this%coor_old(2,i)/AA_to_au, &
-                                    this%coor_old(3,i)/AA_to_au, &
-                                    this%vel(1,i)/AA_to_au*ps_to_au, &
-                                    this%vel(2,i)/AA_to_au*ps_to_au, &
-                                    this%vel(3,i)/AA_to_au*ps_to_au
+                                    this%coor_old(1,i)*au_to_AA, &
+                                    this%coor_old(2,i)*au_to_AA, &
+                                    this%coor_old(3,i)*au_to_AA, &
+                                    this%vel(1,i)*au_to_AA*ps_to_au, &
+                                    this%vel(2,i)*au_to_AA*ps_to_au, &
+                                    this%vel(3,i)*au_to_AA*ps_to_au
                 end do
             end if
 
@@ -705,17 +677,17 @@ subroutine write_output_dftb(this, time, i_group, print_q_step)
             if (this%print_charges) then
                 do i = 1, this%n_atoms
                     write(funit, *) this%atom_names(i), &
-                                    this%coor_old(1,i)/AA_to_au, &
-                                    this%coor_old(2,i)/AA_to_au, &
-                                    this%coor_old(3,i)/AA_to_au, &
+                                    this%coor_old(1,i)*au_to_AA, &
+                                    this%coor_old(2,i)*au_to_AA, &
+                                    this%coor_old(3,i)*au_to_AA, &
                                     this%at_charges(i)
                 end do
             else
                 do i = 1, this%n_atoms
                     write(funit, *) this%atom_names(i), &
-                                    this%coor_old(1,i)/AA_to_au, &
-                                    this%coor_old(2,i)/AA_to_au, &
-                                    this%coor_old(3,i)/AA_to_au
+                                    this%coor_old(1,i)*au_to_AA, &
+                                    this%coor_old(2,i)*au_to_AA, &
+                                    this%coor_old(3,i)*au_to_AA
                 end do
             end if
 
@@ -740,7 +712,7 @@ subroutine write_output_dftb(this, time, i_group, print_q_step)
         end if
 
         write(funit, *) this%n_atoms
-        write(funit, '("# Time = ", ES18.8, " (a.u.)")') time   
+        write(funit, '("# Time = ", ES18.8, " (fs)")') time * au_to_fs
 
         do i = 1, this%n_atoms
             write(funit, *) this%atom_names(i), this%at_charges(i)

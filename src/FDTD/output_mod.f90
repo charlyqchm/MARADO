@@ -25,7 +25,7 @@ subroutine write_program_header(myrank)
     if (myrank /= 0) return
 
     write(*,'(A)') "--------------------------------------------------------------"
-    write(*,'(A)') "       __  __            _____             _____    ___"
+    write(*,'(A)') "       __  __            _____             _____    ___       "
     write(*,'(A)') "      |  \/  |    /\    |  __ \     /\    |  __ \  / _ \      "
     write(*,'(A)') "      | \  / |   /  \   | |__) |   /  \   | |  | || | | |     "
     write(*,'(A)') "      | |\/| |  / /\ \  |  _  /   / /\ \  | |  | || | | |     "
@@ -83,8 +83,8 @@ subroutine write_modified_variables(dt, dt_q, dr,Nt, Nt_q, grid_Ndims, dimension
     write(*,'("--------------------------------------------------------------")')
     write(*,'("Modified variables:")')
     write(*,'("--------------------------------------------------------------")')
-    write(*,'("Mxll dt     = ", ES14.8, " fs")') dt/fs_to_au
-    write(*,'("q-system dt = ", ES14.8, " a.u.")') dt_q
+    write(*,'("Mxll dt     = ", ES14.8, " fs")') dt*au_to_fs
+    write(*,'("q-system dt = ", ES14.8, " fs")') dt_q*au_to_fs
     write(*,'("Total number of Mxll time steps     = ", I12)') Nt
     write(*,'("Total number of q-system time steps = ", I12)') Nt_q
     write(*,'("Total number of ranks          = ", I12)') mpi_dims(1)*mpi_dims(2)*mpi_dims(3)
@@ -241,22 +241,22 @@ subroutine init_detectors_outputs(n_detectors, t_det_print, dt_det_print, detect
 
                 select case (detectors(i)%field)
                 case (Ex_FIELD)
-                    write(funit, '("# Time (a.u.)              Ex (a.u.),      &
+                    write(funit, '("# Time (fs)              Ex (V/nm),      &
                     &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Ey_FIELD)
-                    write(funit, '("# Time (a.u.)              Ey (a.u.),      &
+                    write(funit, '("# Time (fs)              Ey (V/nm),      &
                     &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Ez_FIELD)
-                    write(funit, '("# Time (a.u.)              Ez (a.u.),      &
+                    write(funit, '("# Time (fs)              Ez (V/nm),      &
                     &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Hx_FIELD)
-                    write(funit, '("# Time (a.u.)              Hx (a.u.),      &
+                    write(funit, '("# Time (fs)              Hx (e/fs.nm),      &
                     &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Hy_FIELD)
-                    write(funit, '("# Time (a.u.)              Hy (a.u.),      &
+                    write(funit, '("# Time (fs)              Hy (e/fs.nm),      &
                     &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 case (Hz_FIELD)
-                    write(funit, '("# Time (a.u.)              Hz (a.u.),      &
+                    write(funit, '("# Time (fs)              Hz (e/fs.nm),      &
                     &x = ", F10.2, " nm,   y = ", F10.2, " nm,   z = ", F10.2, " nm")') x, y, z
                 end select
                 close(funit)
@@ -308,7 +308,8 @@ subroutine write_detectors_outputs(detectors, mxll, n_detectors, t_step, print_d
 
     select type (mxll)
     class is (TMxll_1D)
-        call write_1D_header(detectors, n_detectors, time, print_det_step, dr, grid_Ndims, mpi_dims, myrank) 
+        call write_1D_header(detectors, n_detectors, time, print_det_step, dr, grid_Ndims, mpi_dims, &
+                             mpi_coords, myrank)
         call write_1D_field(detectors, mxll, n_detectors, print_det_step, time, dr, &
                             grid_Ndims, mpi_dims, mpi_coords, myrank)
     class is (TMxll_2D)
@@ -332,23 +333,17 @@ end subroutine write_detectors_outputs
 
 !###################################################################################################
 
-subroutine init_q_groups_outputs(q_groups, n_q_groups, dt_q_print, t_q_print, dt, myrank)
+subroutine init_q_groups_outputs(q_groups, n_q_groups, myrank)
 
     type(TQ_group), intent(in)  :: q_groups(:)
     integer       , intent(in)  :: n_q_groups
     integer       , intent(in)  :: myrank
-    integer       , intent(out) :: t_q_print
-    real(dp)      , intent(in)  :: dt_q_print
-    real(dp)      , intent(in)  :: dt
-
     character(len=20) :: dirname = "./output_q_group_"
     character(len=4)  :: number
     integer :: i
     integer :: ierr
 
     if (n_q_groups == 0) return
-
-    t_q_print = int(dt_q_print/dt)
 
     if (myrank == 0) then
         
@@ -428,9 +423,9 @@ subroutine write_q_groups_outputs(q_groups, n_q_groups, t_q_print, t_step, time,
                     stop
                 end if
 
-                write(funit, '("# Time = ", ES18.8, " (a.u.)")') time
-                write(funit, '("# N_mol        Energy (eV)                   Dipole_x (a.u.)             &
-                            &Dipole_y (a.u.)             Dipole_z (a.u.)")')
+                write(funit, '("# Time = ", ES18.8, " (fs)")') time*au_to_fs
+                write(funit, '("# N_mol        Energy (eV)                   Dipole_x (e.nm)             &
+                            &Dipole_y (e.nm)             Dipole_z (e.nm)")')
 
                 close(funit)
 
@@ -462,9 +457,9 @@ subroutine write_q_groups_outputs(q_groups, n_q_groups, t_q_print, t_step, time,
                 if (q_groups(n)%q_sys(i)%print_on) then
                     write(funit, *) q_groups(n)%q_sys(i)%id, &
                                     q_groups(n)%q_sys(i)%Et*au_to_ev, &
-                                    q_groups(n)%q_sys(i)%dipole(1), &
-                                    q_groups(n)%q_sys(i)%dipole(2), &
-                                    q_groups(n)%q_sys(i)%dipole(3) 
+                                    q_groups(n)%q_sys(i)%dipole(1)*au_to_elec_nm, &
+                                    q_groups(n)%q_sys(i)%dipole(2)*au_to_elec_nm, &
+                                    q_groups(n)%q_sys(i)%dipole(3)*au_to_elec_nm 
                 end if
             end do
 

@@ -16,6 +16,7 @@ module q_group_mod
         integer :: group_type
         integer :: q_sys_type
         integer :: n_systems
+        integer :: freq_euler_steps
         integer :: n_sys_loc
         integer :: n_ker=2 !this value is harcoded for avoiding memeory issues.
         integer :: Nt_steps
@@ -55,7 +56,7 @@ module q_group_mod
 contains
     
     subroutine init_q_group(this, group_id, dimensions, mpi_dims, mpi_coords,  &
-                             mpi_cart_comm, myrank, dr, dt, Nt_steps, density, &
+                             mpi_cart_comm, myrank, dr, dt, Nt_steps, freq_euler_steps, density, &
                              grid_Ndims)
         class(TQ_group), intent(inout) :: this
         integer        , intent(in)    :: group_id
@@ -65,6 +66,7 @@ contains
         integer        , intent(in)    :: mpi_cart_comm
         integer        , intent(in)    :: myrank
         integer        , intent(in)    :: Nt_steps
+        integer        , intent(in)    :: freq_euler_steps
         integer        , intent(in)    :: grid_Ndims(3)
         real(dp)       , intent(in)    :: dr
         real(dp)       , intent(in)    :: dt
@@ -96,6 +98,7 @@ contains
 
         this%dt = dt
         this%Nt_steps = Nt_steps
+        this%freq_euler_steps = freq_euler_steps
         this%density = density
         this%group_id = group_id
 
@@ -786,7 +789,7 @@ contains
             do i = 1, this%n_systems
                 if (myrank == this%map(i,1)) then
                     n_mol = n_mol + 1
-                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, myrank, print_on(i))
+                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, this%freq_euler_steps, myrank, print_on(i))
 
                 end if
             end do
@@ -794,7 +797,7 @@ contains
             do i = 1, this%n_systems
                 if (myrank == this%kernel_map(i,0,0,0,1)) then
                     n_mol = n_mol + 1
-                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, myrank, print_on(i))
+                    call this%q_sys(n_mol)%init(mol_id(i), id_file(i), dt, Nt_steps, this%freq_euler_steps, myrank, print_on(i))
                 end if
             end do
         else

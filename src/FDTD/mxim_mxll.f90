@@ -28,6 +28,7 @@ program mxim_mxll
     integer                     :: n_q_groups
     integer                     :: grid_Ndims(3)
     integer                     :: Nt
+    integer                     :: freq_euler_steps
     integer                     :: Nt_q
     integer                     :: tt_0
     integer                     :: n_detectors
@@ -51,7 +52,7 @@ program mxim_mxll
     !TO-DO: With a huge number of MPI_ranks, this subroutine might be a bottleneck.
     call read_input_file(boundaries, mode_2D, dimensions, npml, grid_Ndims, &
                          Nt, dr, dt, dt_q, density_factor, mpi_dims, eps_r, n_media, &
-                         n_q_groups, n_detectors, dt_det_print, dt_q_print)
+                         n_q_groups, n_detectors, dt_det_print, dt_q_print, freq_euler_steps)
 
     n_procs = mpi_dims(1)*mpi_dims(2)*mpi_dims(3)
 
@@ -70,7 +71,7 @@ program mxim_mxll
     call init_detectors_outputs(n_detectors, t_det_print, dt_det_print, detectors, dimensions, &
                                 grid_Ndims, mxll%mode, dr, dt, mpi_dims, mpi_coords, myrank)
 
-    !Define the real time step for the quantum system (smaller than the mxll dt)
+    ! Define the actual quantum time step as a multiple of the Maxwell time step.
     mxll%n_skip_steps = 1
     if (dt_q > dt) mxll%n_skip_steps = NINT(dt_q/dt)
 
@@ -82,15 +83,20 @@ program mxim_mxll
     dt_q = dble(mxll%n_skip_steps)*dt
     Nt_q = 1 + int(Nt/mxll%n_skip_steps)
 
+    t_q_print = 1
+    if (n_q_groups > 0) then
+        call set_q_print_interval(dt_q_print, dt_q, mxll%n_skip_steps, t_q_print, myrank)
+    end if
+
     call write_modified_variables(dt, dt_q, dr, Nt, Nt_q, grid_Ndims, dimensions, mpi_dims, mpi_coords, myrank)
 
     do i = 1, n_q_groups
         call q_groups(i)%init_q_group(i, dimensions, mpi_dims, mpi_coords, & 
                                       cartesian_comm, myrank, dr, dt_q, Nt_q, &
-                                      density_factor, grid_Ndims)
+                                      freq_euler_steps, density_factor, grid_Ndims)
     end do
 
-    call init_q_groups_outputs(q_groups, n_q_groups, dt_q_print, t_q_print, dt, myrank)
+    call init_q_groups_outputs(q_groups, n_q_groups, myrank)
 
     do tt = 1, Nt
         time = dt*(DBLE(tt)-0.5d0)
