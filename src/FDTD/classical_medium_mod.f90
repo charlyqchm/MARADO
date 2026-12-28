@@ -297,6 +297,8 @@ contains
                     error stop
             end select
 
+            media(n)%eps_r = eps_read
+
             do
 
                 read (unit=funit, fmt=*, iostat=ierr) x
@@ -455,6 +457,8 @@ subroutine read_init_media_2D(media, n_media, eps_x, eps_y, eps_z, grid_Ndims, d
                            trim(medium_type_ch), input_name
                     error stop
             end select
+
+            media(n)%eps_r = eps_read
 
             do
 
@@ -667,6 +671,7 @@ subroutine read_init_media_2D(media, n_media, eps_x, eps_y, eps_z, grid_Ndims, d
                     error stop
             end select
         
+            media(n)%eps_r = eps_read
 
             do
 
